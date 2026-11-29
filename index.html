@@ -2059,7 +2059,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261122-1430';
+window.MONOCITY_VER = '20261129-1915';
 (function(){
   'use strict';
   if(!/^https?:$/.test(location.protocol)) return;
@@ -21225,7 +21225,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261122-1430"></script>
+<script src="oyunlar.js?v=20261129-1915"></script>
 </body>
 
 <style id="monocity-wide-v53-user-final">
@@ -49518,7 +49518,7 @@ html body .f25Tk .tq>img.tg{position:absolute!important;top:6px!important;right:
       if(k === 'rates') return zRates();
       if(k === 'rok'){ cEl.querySelector('#f25CRes').classList.remove('show'); cPaint(); return; }
       if(k === 'gm') return cGm();
-      if(k === 'gmx'){ var g = a.getAttribute('data-k'); if(g === 'dia') addCur('diamonds', 1000); else if(g === 'st') ZS.st = ZPITY - 1; else if(g === 'reset'){ var Zc = curSet(); Object.keys(Zc).forEach(function(q){ if(ownsId(Zc[q].c, Zc[q].id)) ungrant(Zc[q].c, Zc[q].id); }); ZS = zFresh(); } zSave(); cGm(); cPaint(); return; }
+      if(k === 'gmx'){ var g = a.getAttribute('data-k'); if(g === 'dia') addCur('diamonds', 1000); else if(g === 'st') ZS.st = ZPITY - 1; else if(g === 'afz' || g === 'afall'){ try{ var BN = window.MONOCITY_BAN; if(BN){ if(g === 'afz') BN.grant('zd'); else BN.list().forEach(function(x){ BN.grant(x[0]); }); if(window.toast) toast('🎌 '+(g === 'afz' ? 'Zodyak afişi' : 'Tüm afişler')+' açıldı'); } }catch(e){} } else if(g === 'reset'){ var Zc = curSet(); Object.keys(Zc).forEach(function(q){ if(ownsId(Zc[q].c, Zc[q].id)) ungrant(Zc[q].c, Zc[q].id); }); ZS = zFresh(); } zSave(); cGm(); cPaint(); return; }
     });
     cEl.addEventListener('change', function(e){ if(e.target && e.target.id === 'f25Skip'){ skipAnim = !!e.target.checked; try{ localStorage.setItem('mc_f25_skip', skipAnim ? '1' : '0'); }catch(x){} } });
     return cEl;
@@ -49600,7 +49600,7 @@ html body .f25Tk .tq>img.tg{position:absolute!important;top:6px!important;right:
   }
   function cGm(){
     if(!isGM()) return; var r = cEl.querySelector('#f25CRes'), b = function(k, t){ return '<button type="button" class="btn p" data-a="gmx" data-k="'+k+'">'+t+'</button>'; };
-    r.innerHTML = '<div class="rb" style="border-color:#4ade80"><h3 style="color:#86efac">🧪 GÖZLEMEVİ TEST</h3><div class="note">Yıldız '+ZS.st+' / '+ZPITY+' · çekiliş '+ZS.pulls+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:8px 0">'+b('dia','💎 +1.000')+b('st','★ 79 yıldız')+b('reset','🔄 Sıfırla')+'</div><button type="button" class="btn o" data-a="rok">KAPAT</button></div>';
+    r.innerHTML = '<div class="rb" style="border-color:#4ade80"><h3 style="color:#86efac">🧪 GÖZLEMEVİ TEST</h3><div class="note">Yıldız '+ZS.st+' / '+ZPITY+' · çekiliş '+ZS.pulls+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:8px 0">'+b('dia','💎 +1.000')+b('st','★ 79 yıldız')+b('reset','🔄 Sıfırla')+b('afz','🎌 Zodyak afişi')+b('afall','🎌 Tüm afişler')+'</div><button type="button" class="btn o" data-a="rok">KAPAT</button></div>';
     r.classList.add('show');
   }
 
