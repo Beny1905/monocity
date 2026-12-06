@@ -2059,7 +2059,9 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261206-0715';
+window.MONOCITY_VER = '20261206-1530';
+window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
+
 (function(){
   'use strict';
   if(!/^https?:$/.test(location.protocol)) return;
@@ -2142,7 +2144,7 @@ window.MONOCITY_VER = '20261206-0715';
   setTimeout(hide, 40000);
   window.monocityHideSplash = hide;
 })();</script>
-<script src="gorsel_1.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(1,14)</script><script src="gorsel_2.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(2,14)</script><script src="gorsel_3.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(3,14)</script><script src="gorsel_4.js?v=20261022-0615"></script><script>window.__mcSp&&__mcSp(4,14)</script><script src="gorsel_5.js?v=047f7a7fb8"></script><script>window.__mcSp&&__mcSp(5,14)</script><script src="gorsel_6.js?v=dc2be0ad9d"></script><script>window.__mcSp&&__mcSp(6,14)</script><script src="gorsel_7.js?v=f1355e0568"></script><script>window.__mcSp&&__mcSp(7,14)</script><script src="gorsel_8.js?v=17b64a3846"></script><script>window.__mcSp&&__mcSp(8,14)</script><script src="gorsel_9.js?v=d088e368d4"></script><script>window.__mcSp&&__mcSp(9,14)</script><script src="gorsel_12.js?v=f0d37b6987"></script><script>window.__mcSp&&__mcSp(10,14)</script><script src="gorsel_13.js?v=6f9a4c6520"></script><script>window.__mcSp&&__mcSp(11,14)</script><script src="gorsel_14.js?v=746a347824"></script><script>window.__mcSp&&__mcSp(12,14)</script><script src="gorsel_15.js?v=3d9baa2cec"></script><script>window.__mcSp&&__mcSp(13,14)</script><script src="gorsel_16.js?v=1374c25921"></script><script src="gorsel_17.js?v=37ab0a9025"></script><script>window.__mcSp&&__mcSp(14,14)</script><script src="gorsel_18.js?v=20261206-0715"></script><script src="gorsel_19.js?v=20261205-1600"></script><script src="gorsel_20.js?v=20261206-0715"></script><script src="gorsel_21.js?v=20261206-0715"></script><script>/* T63: zar/piyon alt gölge düzeltmesi */try{if(window.__I){__I[258]=window.__I[5000];__I[542]=window.__I[5001];__I[543]=window.__I[5002];__I[544]=window.__I[5003];__I[545]=window.__I[5004];__I[546]=window.__I[5005];__I[547]=window.__I[5006];}}catch(e){}</script><script>/* T63: Terazi zarı mağaza görseli düzeltmesi */try{window.__I&&(__I[260]=window.__I[5007]);}catch(e){}</script><script>if((window.__IOK||0)<window.__IN){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483647;background:#7f1d1d;color:#fff;font:900 13px Arial;padding:8px 14px;border-radius:12px;border:2px solid #fca5a5";d.textContent="⚠️ Görseller yüklenemedi. İnternetini kontrol edip sayfayı yenile.";document.body.appendChild(d);});}</script>
+<script src="gorsel_1.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(1,14)</script><script src="gorsel_2.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(2,14)</script><script src="gorsel_3.js?v=20261022-0400"></script><script>window.__mcSp&&__mcSp(3,14)</script><script src="gorsel_4.js?v=20261022-0615"></script><script>window.__mcSp&&__mcSp(4,14)</script><script src="gorsel_5.js?v=047f7a7fb8"></script><script>window.__mcSp&&__mcSp(5,14)</script><script src="gorsel_6.js?v=dc2be0ad9d"></script><script>window.__mcSp&&__mcSp(6,14)</script><script src="gorsel_7.js?v=f1355e0568"></script><script>window.__mcSp&&__mcSp(7,14)</script><script src="gorsel_8.js?v=17b64a3846"></script><script>window.__mcSp&&__mcSp(8,14)</script><script src="gorsel_9.js?v=d088e368d4"></script><script>window.__mcSp&&__mcSp(9,14)</script><script src="gorsel_12.js?v=f0d37b6987"></script><script>window.__mcSp&&__mcSp(10,14)</script><script src="gorsel_13.js?v=6f9a4c6520"></script><script>window.__mcSp&&__mcSp(11,14)</script><script src="gorsel_14.js?v=746a347824"></script><script>window.__mcSp&&__mcSp(12,14)</script><script src="gorsel_15.js?v=3d9baa2cec"></script><script>window.__mcSp&&__mcSp(13,14)</script><script src="gorsel_16.js?v=1374c25921"></script><script src="gorsel_17.js?v=37ab0a9025"></script><script>window.__mcSp&&__mcSp(14,14)</script><script src="gorsel_18.js?v=20261206-0715"></script><script src="gorsel_19.js?v=20261205-1600"></script><script src="gorsel_20.js?v=20261206-0715"></script><script src="gorsel_21.js?v=20261206-0715"></script><script src="gorsel_22.js?v=20261206-1530"></script><script>/* T63: zar/piyon alt gölge düzeltmesi */try{if(window.__I){__I[258]=window.__I[5000];__I[542]=window.__I[5001];__I[543]=window.__I[5002];__I[544]=window.__I[5003];__I[545]=window.__I[5004];__I[546]=window.__I[5005];__I[547]=window.__I[5006];}}catch(e){}</script><script>/* T63: Terazi zarı mağaza görseli düzeltmesi */try{window.__I&&(__I[260]=window.__I[5007]);}catch(e){}</script><script>if((window.__IOK||0)<window.__IN){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483647;background:#7f1d1d;color:#fff;font:900 13px Arial;padding:8px 14px;border-radius:12px;border:2px solid #fca5a5";d.textContent="⚠️ Görseller yüklenemedi. İnternetini kontrol edip sayfayı yenile.";document.body.appendChild(d);});}</script>
 
 <div id="orientationGate">
   <div class="orientationCard">
@@ -20754,8 +20756,9 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
   function botMove(g){ if(G !== g) return; var c = g.turn, plan = smartPlan(g.s, c, g.dice.slice()); g.base = cl(g.s); send({t:'t', m:plan}); }
   function finish(w, mars, why, again){ CH.open = false; chPanel(); var g = G; if(!g || g.over) return; g.over = true; g.phase = 'over'; var pts = mars ? 2 : 1; g.sc[w] += pts; render();
     var win = w === g.me;
+    var cupN = 0; try{ if(window.mcEgCup) cupN = mcEgCup('tavla', win); }catch(e){}
     var ov = document.createElement('div'); ov.className = 'ov';
-    ov.innerHTML = '<div class="bx"><h3>' + (win ? '🏆 KAZANDIN!' : '😔 KAYBETTİN') + '</h3><p>' + (why ? esc(why) : (mars ? '🔥 MARS! +2 sayı' : '+1 sayı')) + '</p><p>Skor: ' + esc(g.names[0]) + ' ' + g.sc[0] + ' – ' + g.sc[1] + ' ' + esc(g.names[1]) + '</p>'
+    ov.innerHTML = '<div class="bx"><h3>' + (win ? '🏆 KAZANDIN!' : '😔 KAYBETTİN') + '</h3><p>' + (why ? esc(why) : (mars ? '🔥 MARS! +2 sayı' : '+1 sayı')) + '</p>' + (win && cupN ? '<p style="color:#ffd36b;font-weight:900">🏆 +1 kupa · toplam ' + cupN + '</p>' : '') + '<p>Skor: ' + esc(g.names[0]) + ' ' + g.sc[0] + ' – ' + g.sc[1] + ' ' + esc(g.names[1]) + '</p>'
       + (why && g.online && !again ? '' : '<button type="button" class="bt g" data-a="again">🔁 TEKRAR OYNA</button>') + '<button type="button" class="bt s" data-a="home">ÇIKIŞ</button></div>';
     stg().appendChild(ov);
     if(g.online && g.me === 0){ try{ DB().ref('ludoR/' + g.code + '/st').set('tve'); }catch(e){} }
@@ -21272,7 +21275,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261205-1830"></script>
+<script src="oyunlar.js?v=20261206-1530"></script>
 
 <script id="monocity-nbox-js">
 (function(){
@@ -53789,6 +53792,7 @@ html body #mcProfileScreen #ppId.f29Sv{display:inline!important}
   function endScreen(win){
     var my = G.online ? G.mine : 0, order = G.seats.slice().sort(function(a, b){ return (win.seats.indexOf(b) >= 0) - (win.seats.indexOf(a) >= 0) || score(b) - score(a); });
     var meWin = win.seats.indexOf(my) >= 0, rew = '';
+    var cupTx = ''; if(!G.cupDone){ G.cupDone = true; try{ var cupN = window.mcEgCup ? mcEgCup('ludo', meWin) : 0; if(meWin && cupN) G.cupTx = '🏆 +1 kupa · toplam ' + cupN; }catch(e){} } cupTx = G.cupTx || '';
     if(G.online && my != null && !G.paid){ G.paid = true;
       var place = G.mode === '2v2' ? (meWin ? 0 : 1) : order.indexOf(my);
       if(G.kind === 'k'){ var mt = (PRIZE[G.mode] || [])[place] || 0; if(mt){ addMetro(mt); rew = '💰 +' + mt.toLocaleString('tr-TR') + ' Metro'; } }
@@ -53798,6 +53802,7 @@ html body #mcProfileScreen #ppId.f29Sv{display:inline!important}
     var d = document.createElement('div'); d.className = 'end';
     d.innerHTML = '<div class="pn"><div style="font-size:46px">' + (meWin ? '🏆' : '🎲') + '</div><h2>' + (meWin ? 'KAZANDIN!' : 'OYUN BİTTİ') + '</h2><div class="mut" style="font-weight:800">' + (G.mode === '2v2' ? (win.team === 0 ? 'Takım 1 kazandı' : 'Takım 2 kazandı') : '<span data-noi18n>' + esc(G.pl[win.seats[0]].name) + '</span> kazandı') + '</div>' +
       (rew ? '<div class="gold" style="font-weight:1000;font-size:16px;margin-top:6px">' + rew + '</div>' : '') +
+      (cupTx ? '<div class="gold" style="font-weight:1000;font-size:15px;margin-top:4px">' + cupTx + '</div>' : '') +
       '<div class="rk">' + order.map(function(c, i){ return '<div><b style="width:24px">' + (i + 1) + '.</b><span style="width:14px;height:14px;border-radius:50%;background:' + COL[c] + ';border:2px solid #fff"></span><span style="flex:1;text-align:left" data-noi18n>' + esc(G.pl[c].name) + '</span><span class="mut">🏠 ' + G.pcs[c].filter(function(p){ return p === 56; }).length + '/4</span></div>'; }).join('') + '</div>' +
       '<div style="display:flex;gap:10px;justify-content:center"><button class="btn bB" data-a="menu">LUDO MENÜ</button><button class="btn bG" data-a="again">🔄 TEKRAR OYNA</button></div></div>';
     stg().appendChild(d);

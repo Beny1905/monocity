@@ -24,7 +24,7 @@
   EG.cs = cs; EG.cr = cr; EG.SU = SU; EG.RK = RK;
   EG.card = function(c, cls, attr){ var s = cs(c), r = cr(c), red = s === 1 || s === 2;
     return '<div class="egC' + (red ? ' rd' : '') + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><b>' + RK[r] + '<br>' + SU[s] + '</b><i>' + SU[s] + '</i></div>'; };
-  EG.back = function(cls, attr){ return '<div class="egC bk' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><u>M</u></div>'; };
+  EG.back = function(cls, attr){ return '<div class="egC bk' + (window.__MC_ARKA ? ' im' : '') + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><u>M</u></div>'; };
   EG.cname = function(c){ return RK[cr(c)] + SU[cs(c)]; };
   /* ---------- okey taşı: 0-103 = renk*26 + (sayı-1)*2 + kopya, 104/105 sahte okey ---------- */
   var TCOL = ['r', 'y', 'g', 'b'];
@@ -32,7 +32,7 @@
   EG.tn = function(t){ return t >= 104 ? 0 : Math.floor((t % 26) / 2) + 1; };
   EG.tile = function(t, cls, attr, okey){ if(t == null) return ''; var fake = t >= 104, c = fake ? 'p' : TCOL[EG.tc(t)], n = fake ? '★' : EG.tn(t), ok = okey != null && !fake && EG.tc(t) === okey[0] && EG.tn(t) === okey[1];
     return '<div class="egT ' + c + (ok ? ' ok' : '') + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><b>' + n + '</b><i></i></div>'; };
-  EG.tback = function(cls){ return '<div class="egT bk' + (cls ? ' ' + cls : '') + '"><u>M</u></div>'; };
+  EG.tback = function(cls){ return '<div class="egT bk' + (window.__MC_ARKA ? ' im' : '') + (cls ? ' ' + cls : '') + '"><u>M</u></div>'; };
 
   /* ---------- oyun kaydı ---------- */
   EG.reg = function(m){ EG.mods[m.key] = m; EG.order.push(m.key); };
@@ -75,10 +75,10 @@
       else { for(var k = 0; k < nc; k++) bb += EG.back('xs', ' style="position:absolute;left:0;top:' + (k * 10) + 'px"'); h += '<div style="position:absolute;' + (p === 'l' ? 'left:116px' : 'right:116px') + ';top:62px;width:30px;height:140px">' + bb + '</div>'; } }
     return h; };
   function topBar(){ var m = G.mod;
-    return '<div class="top"><button type="button" class="bk" data-a="back">‹ ÇIK</button><span class="ttl">' + m.ic + ' ' + esc(m.name) + '</span>' + (m.sub ? '<span class="sub">' + m.sub(G.S) + '</span>' : '') + '<span class="sp"></span>' + vcHtml() + chBtn() + '</div>'; }
+    return '<div class="top"><button type="button" class="bk" data-a="back">‹ ÇIK</button><span class="ttl">' + m.ic + ' ' + esc(m.name) + '</span>' + (m.sub ? '<span class="sub">' + m.sub(G.S) + '</span>' : '') + (m.topx ? m.topx(G.S, G.me) : '') + '<span class="sp"></span>' + vcHtml() + chBtn() + '</div>'; }
   var LT = null; EG.later = function(ms){ clearTimeout(LT); LT = setTimeout(function(){ if(G && el && !DR) render(); }, ms); };
   function waitHtml(){ var S = G.S; if(!S.wait || S.over) return ''; return '<div class="ov egWt"><div class="bx"><h3 style="font-size:24px">📋 EL SONU</h3><p>' + (S.wait.txt || '') + '</p>' + (S.wait.html || '') + '<div class="row">' + (amHost() ? '<button type="button" class="bt g" data-a="nh">▶ SONRAKİ EL</button>' : '<button type="button" class="bt s" disabled>⏳ Kurucu yeni eli başlatacak</button>') + '</div></div></div>'; }
-  function render(){ if(!G || !el) return; var sc = G.mod.score ? G.mod.score(G.S, G.me) : ''; var h = topBar() + '<div class="tbl">' + G.mod.view(G.S, G.me, G.ui) + '</div>' + (sc ? '<div class="egSc">' + sc + '</div>' : '') + waitHtml() + rqHtml();
+  function render(){ if(!G || !el) return; el.setAttribute('data-g', G.k || ''); var sc = G.mod.score ? G.mod.score(G.S, G.me) : ''; var h = topBar() + '<div class="tbl">' + G.mod.view(G.S, G.me, G.ui) + '</div>' + (sc ? '<div class="egSc">' + sc + '</div>' : '') + waitHtml() + rqHtml();
     var keep = stg().querySelectorAll(':scope > .ov:not(.egWt):not(.egRq)'); stg().innerHTML = h; [].forEach.call(keep, function(o){ stg().appendChild(o); }); tmPaint(); if(G.S.an){ var an = G.S.an; G.S.an = null; runAnim(an); } }
   /* uçan kart / taş animasyonu */
   function q(sel){ if(!sel) return null; var n = /^nt:(\d+)$/.exec(sel); if(n){ return (G && +n[1] === G.me && stg().querySelector('[data-nt]')) || q('seat:' + n[1]); } var m = /^seat:(\d+)$/.exec(sel); if(m) return stg().querySelector('[data-seat="' + m[1] + '"] .av') || stg().querySelector('[data-seat="' + m[1] + '"]'); return stg().querySelector('[data-' + sel + ']'); }
@@ -93,7 +93,7 @@
   /* süre çubuğu (her saniye, yeniden çizmeden) */
   var TURN_MS = 20000;
   function tmPaint(){ if(!G || !el) return; var left = Math.max(0, TURN_MS - (Date.now() - (G.turnAt || Date.now()))), b = el.querySelector('.egTm i'), s = el.querySelector('.egTs');
-    if(b){ b.style.width = (left / TURN_MS * 100) + '%'; b.style.background = left < 6000 ? '#ef4444' : '#4ade80'; } if(s) s.textContent = '⏱ ' + Math.ceil(left / 1000) + ' sn'; }
+    if(b){ b.style.width = (left / TURN_MS * 100) + '%'; b.style.background = left < 6000 ? '#ef4444' : '#4ade80'; } if(s) s.textContent = '⏱ ' + Math.ceil(left / 1000) + ' sn'; var rc = el.querySelector('.egRgC'); if(rc){ rc.style.strokeDashoffset = ((1 - left / TURN_MS) * 126).toFixed(1); rc.style.stroke = left < 6000 ? '#ef4444' : '#5be37a'; } }
   EG.render = function(){ render(); };
   /* ses ikonları + canlı sayaçlar */
   setInterval(function(){ if(!G || !el || !el.classList.contains('show')) return;
@@ -200,6 +200,8 @@
       if(a === 'rqN'){ if(g && g.rq) send({t:'rx', by:g.me}); return; }
       if(a === 'vsp'){ try{ monocityVoice.sp(); }catch(er){} setTimeout(render, 150); return; }
       if(a === 'vmic'){ try{ monocityVoice.mic(); }catch(er){} setTimeout(render, 600); return; }
+      if(a === 'df'){ if(g && g.mod.defter){ var od = stg().querySelector('.egDfO'); if(od){ od.remove(); return; } var dv = document.createElement('div'); dv.className = 'ov egDfO'; dv.innerHTML = '<div class="bx"><h3 style="font-size:22px">📒 DEFTER</h3>' + g.mod.defter(g.S, g.me) + '<div class="row"><button type="button" class="bt s" data-a="dfX">KAPAT</button></div></div>'; stg().appendChild(dv); } return; }
+      if(a === 'dfX'){ var od2 = b.closest('.ov'); if(od2) od2.remove(); return; }
       if(chClick(a, b)) return;
     }
     if(!g || g.S.over) return;
@@ -943,7 +945,7 @@
         if(S.phase === 'res' && !done){ var nxt = el0 < 600 ? 600 - el0 : 850 - ((el0 - 600) % 850); EG.later(Math.max(60, Math.min(nxt + 20, (S.rvDur - el0) + 30))); }
         var dVis = S.dh.slice(0, Math.max(2, nVis)), dv = val(hid ? [S.dh[0]] : dVis).t, newIdx = el0 >= 600 ? 1 + Math.floor((el0 - 600) / 850) : -1, newFresh = el0 >= 600 && ((el0 - 600) % 850) < 450;
         var showRes = S.phase !== 'res' || done, wnShow = showRes ? S.wn : (S.wnPrev || S.wn);
-        var h = '<div class="felt oval" style="left:30px;top:8px;width:800px;height:250px"></div>';
+        var h = '<div class="felt oval red" style="left:30px;top:8px;width:800px;height:250px"></div>';
         h += '<div style="position:absolute;left:430px;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px"><div class="egPl" style="position:relative"><div class="av"><span>🎩</span></div><div class="nm"><b>KASA</b><small>17\'de durur</small></div></div><div style="display:flex;gap:4px">' + dVis.map(function(x, j){ if(!vD(j)) return ''; return j === 1 && hid ? EG.back('sm' + (fD(j) ? ' dIn' : '')) : EG.card(x, 'sm' + ((j === newIdx && newFresh) || fD(j) ? ' dIn' : '')); }).join('') + '</div><div class="cnt" style="position:static;font-size:14px' + (!hid && dv > 21 ? ';background:#b91c1c' : '') + '">' + (dealing ? (vD(0) ? (vD(1) ? dv + ' + ?' : (val([S.dh[0]]).t)) : '') : (hid ? dv + ' + ?' : dv)) + '</div></div>';
         h += '<div style="position:absolute;left:430px;top:96px;transform:translateX(-50%);white-space:nowrap;font:900 11px Arial;color:#ffd36b;opacity:.7;letter-spacing:1px">BLACKJACK KAZANIR · DOUBLE KUPAYI İKİYE KATLAR</div>';
         if(dealing) h += '<div class="msg" style="top:118px;left:430px">🃏 Kartlar dağıtılıyor…</div>'; else if(S.log && showRes) h += '<div class="msg" style="top:118px;left:430px">' + S.log + '</div>'; else if(!showRes) h += '<div class="msg" style="top:118px;left:430px">🎩 Kasa oynuyor…</div>';
@@ -1101,31 +1103,44 @@
       grp.forEach(function(t, k){ var e = sl.indexOf(null); sl[e] = t; moveSlot(t, i + k); }); return true; }
     function slotClick(ui, i){ if(ui.sel == null) return null; moveSlot(ui.sel, i); ui.sel = null; return true; }
     var FLIP = {}, VC = {k:null, v:0, p:0};
-    function tileR(S, t, sel, nw, gp){ var J = isJ(S, t), ex = (nw ? ' data-nt' : ''), cl = (sel ? ' sel' : '') + (nw ? ' nw' : '') + (gp ? ' gp' : ''); if(J && !FLIP[t]) return '<div class="egT bk' + cl + '" data-x="t" data-drag="t" data-lp="1" data-v="' + t + '"' + ex + '><u>M</u></div>'; return EG.tile(t, cl, ' data-x="t" data-drag="t" data-lp="1" data-v="' + t + '"' + ex, S.ok); }
+    function islek(S, t){ return !!(S.tb && S.tb.length && !isJ(S, t) && S.tb.some(function(g){ return canAdd(S, g, t); })); }
+    function tileR(S, t, sel, nw, gp){ var J = isJ(S, t), ex = (nw ? ' data-nt' : ''), cl = (sel ? ' sel' : '') + (nw ? ' nw' : '') + (gp ? ' gp' : '') + (islek(S, t) ? ' isl' : ''); if(J && !FLIP[t]) return '<div class="egT jk' + cl + '" data-x="t" data-drag="t" data-lp="1" data-v="' + t + '"' + ex + '><b>M</b></div>'; return EG.tile(t, cl, ' data-x="t" data-drag="t" data-lp="1" data-v="' + t + '"' + ex, S.ok); }
     var NW = {t:null, at:0};
-    function rack2(S, me, ui, is101){ var sl = rackSync(S, me), h = '<div class="rack r3" data-drop="rack">';
+    function rack2(S, me, ui, is101, acL, acR){ var sl = rackSync(S, me), h = '<div class="rack r3" data-drop="rack">';
       if(S.ntBy === me && S.nt != null && NW.t !== S.nt + ':' + S.ntK){ NW.t = S.nt + ':' + S.ntK; NW.at = Date.now(); EG.later(2100); }
       var nwOn = S.ntBy === me && Date.now() - NW.at < 2000;
       for(var i = 0; i < NS; i++){ var t = sl[i]; h += t != null ? '<div class="sl">' + tileR(S, t, ui.sel === t, nwOn && t === S.nt, ui.grp && ui.grp.indexOf(t) >= 0) + '</div>' : '<div class="sl e' + (ui.sel != null ? ' tg' : '') + '" data-drop="slot" data-x="sl" data-v="' + i + '"></div>'; }
-      var canDraw = S.turn === me && S.phase === 'draw', bb = [];
-      bb.push('<button type="button" class="egRb' + (canDraw ? ' g' : '') + '" data-x="dk"' + (canDraw ? '' : ' disabled') + '>🀫 TAŞ ÇEK</button>');
-      bb.push('<button type="button" class="egRb" data-x="ss">SERİ DİZ</button>');
-      bb.push('<button type="button" class="egRb" data-x="sc">ÇİFT DİZ</button>');
-      if(is101){ var ia = S.turn === me && S.phase === 'discard' && S.op[me] && !S.opNow && S.h[me].some(function(t){ return S.tb.some(function(g){ return canAdd(S, g, t) || swapIdx(S, g, t) >= 0; }); }); bb.push('<button type="button" class="egRb' + (ia ? ' g' : '') + '" data-x="ia"' + (ia ? '' : ' disabled') + '>TAŞLARI İŞLE</button>'); }
-      return h + '</div><div class="egRbs">' + bb.join('') + '</div>'; }
-    var CXY = {t:'left:90px;top:96px', l:'left:136px;top:96px', r:'right:90px;top:8px', b:'right:90px;top:172px'};
+      var L = '', R = '';
+      L += '<button type="button" class="egDz" data-x="sc"><span style="color:#1e6fd6;letter-spacing:5px">5 5</span>Çift Diz</button>';
+      if(is101 && S.op[me]){ var ia = S.turn === me && S.phase === 'discard' && !S.opNow && S.h[me].some(function(t){ return S.tb.some(function(g){ return canAdd(S, g, t) || swapIdx(S, g, t) >= 0; }); }); L += '<button type="button" class="egIs' + (ia ? ' g' : '') + '" data-x="ia"' + (ia ? '' : ' disabled') + '>Taşları İşle</button>'; }
+      else L += (acL || '');
+      R += '<button type="button" class="egDz" data-x="ss"><span style="color:#d62828;letter-spacing:3px">1 2 3</span>Seri Diz</button>' + (acR || '');
+      return h + '</div><div class="egSdL">' + L + '</div><div class="egSdR">' + R + '</div>'; }
+    var CXY = {t:'left:96px;top:8px', l:'left:96px;top:166px', r:'right:96px;top:8px', b:'right:96px;top:166px'};
     function corners(S, me, is101){ var h = '';
-      for(var i = 0; i < 4; i++){ var p = EG.pos(S, i), xy = CXY[p]; if(!is101 && p === 't') xy = 'left:90px;top:8px'; if(!is101 && p === 'l') xy = 'left:90px;top:150px'; var t = topDis(S, i), take = S.turn === me && S.phase === 'draw' && i === prev(me), myDrop = i === me && S.turn === me && S.phase === 'discard';
+      for(var i = 0; i < 4; i++){ var p = EG.pos(S, i), xy = CXY[p]; var t = topDis(S, i), take = S.turn === me && S.phase === 'draw' && i === prev(me), myDrop = i === me && S.turn === me && S.phase === 'discard';
         h += '<div class="egCor' + (take && t != null ? ' take' : '') + '" style="' + xy + '"' + (take ? ' data-x="dp" data-drag="dp"' : '') + (myDrop ? ' data-x="at" data-drop="at"' : '') + ' data-tk' + i + '>';
         if(myDrop) h += '<div class="drop">BURAYA<br>AT</div><small>Senin</small>';
-        else { h += t != null ? EG.tile(t, 'sm', S.lastBy === i ? ' data-last' : '', S.ok) : '<div class="egT sm" style="visibility:hidden"></div>'; h += '<small' + (take && t != null ? ' style="color:#4ade80"' : '') + '>' + (take && t != null ? 'AL' : (i === me ? 'Senin' : EG.esc(EG.name(S, i).replace('🤖 ', '')))) + '</small>'; }
+        else { h += t != null ? EG.tile(t, 'sm', S.lastBy === i ? ' data-last' : '', S.ok) : '<div class="egT sm" style="visibility:hidden"></div>'; h += '<small' + (take && t != null ? ' style="color:#4ade80"' : '') + '>' + (take && t != null ? 'AL' : (i === me ? 'Senin' : '&nbsp;')) + '</small>'; }
         h += '</div>'; }
       return h; }
-    function deckG(S, sm){ return '<div style="text-align:center;cursor:pointer" data-deck data-x="dk" data-drag="dk">' + EG.tback(sm ? 'xs' : '') + '<div class="cnt" style="position:static;margin-top:3px">' + S.deck.length + '</div></div>' +
-      '<div style="text-align:center" data-drop="fin" data-x="fin" class="egFin">' + EG.tile(S.gost, sm ? 'xs' : '') + '<div class="cnt" style="position:static;margin-top:3px">' + (sm ? 'Gös.' : 'Gösterge') + '</div></div>'; }
+    function deckG(S, me, top){ var can = S.turn === me && S.phase === 'draw' && !S.wait;
+      return '<div class="egMid">' + (top || '<span class="br" style="visibility:hidden">.</span>') + '<div data-drop="fin" data-x="fin" class="egFin gs">' + EG.tile(S.gost, 'md') + '<small>Gösterge</small></div>' +
+        '<div class="dk' + (can ? ' can' : '') + '" data-deck data-x="dk" data-drag="dk">' + EG.tback('md') + '<i>' + S.deck.length + '</i></div></div>'; }
+    /* yeni oyuncu kutusu: yuvarlak avatar + süre halkası + isim plakası + tek satır */
+    function botAv(i){ var A = window.MONOCITY_AVATARS || {}, K = Object.keys(A).filter(function(k){ return k !== 'p0'; }); return K.length ? A[K[(i * 5 + 2) % K.length]] : ''; }
+    var PEN = {k:null, at:0, i:-1, v:0};
+    function pbox(S, i, line){ var p = S.pl[i] || {}, pos = EG.pos(S, i), turn = S.turn === i && !S.over && !S.wait, gone = S.gone && S.gone[i], a = EG.avatar(p) || botAv(i), pu = '';
+      try{ if(p.u && !p.b){ var SO = window.MONOCITY_SOCIAL, PI = window.MONOCITY_PLATE_IMG || {}, me0 = window.MONOCITY_AUTH && p.u === MONOCITY_AUTH.uid; var cos = me0 && window.monocityMyCos ? (monocityMyCos() || {}) : (((SO && SO.users && SO.users[p.u]) || {}).cos || {}); if(cos.plate && cos.plate !== 'white' && PI[cos.plate]) pu = PI[cos.plate]; } }catch(e){}
+      var ring = turn ? '<svg class="egRgS" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle class="egRgC" cx="23" cy="23" r="20" fill="none" stroke="#5be37a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="0" stroke-linecap="round"/></svg>' : '';
+      var pen = PEN.i === i && Date.now() - PEN.at < 1800 ? '<em class="egPen" style="animation-delay:-' + (Date.now() - PEN.at) + 'ms">+' + PEN.v + '</em>' : '';
+      return '<div class="egNp q-' + pos + (turn ? ' on' : '') + (gone ? ' out' : '') + '" data-seat="' + i + '"><div class="av">' + (a ? '<img alt="" src="' + EG.esc(a) + '">' : '<span>🤖</span>') + ring + '</div><div class="i">' +
+        '<span class="n' + (pu ? '' : ' pl') + '" data-noi18n="1"' + (pu ? ' style="background-image:url(' + pu + ')"' : '') + '>' + EG.esc(EG.name(S, i).replace('🤖 ', '')) + '</span>' + (line ? '<span class="s">' + line + '</span>' : '') + '</div>' + pen + '</div>'; }
+    function pboxes(S, line){ var h = ''; for(var i = 0; i < 4; i++) h += pbox(S, i, line(i)); return h; }
+    function hint(S, me, t){ return t ? '<div class="egHn">' + t + '</div>' : ''; }
     function plates(S, me, chips){ var XY = {t:'left:50%;top:-44px;transform:translateX(-50%);z-index:7', l:'left:4px;top:56px', r:'right:4px;top:56px', b:'left:90px;top:216px;z-index:7'}, h = '';
       for(var i = 0; i < 4; i++){ var p = EG.pos(S, i); h += EG.plate(S, i, chips(i), (p === 'l' || p === 'r' ? 'v n' : 'cp'), XY[p]); } return h; }
-    var FELT = '<div class="felt" style="left:74px;top:0;width:852px;height:268px"></div>';
+    var FELT = '<div class="felt okf" style="left:74px;top:0;width:852px;height:268px"></div>';
     function dropT(S, me, src, dst, ui, mod){ var v = src.v != null ? +src.v : null;
       if(src.k === 'dk' || src.k === 'dp'){ if((dst.k === 'rack' || dst.k === 'tile' || dst.k === 'slot') && S.turn === me && S.phase === 'draw'){ var pt = dst.k === 'slot' ? +dst.v : (dst.k === 'tile' ? RO.sl.indexOf(+dst.v) : -1), pr = mod.click(S, me, src.el, ui); if(pr && pt >= 0){ RO.pend = pt; RO.pendT = Date.now(); } return pr; } return null; }
       if(src.k !== 't') return null;
@@ -1133,19 +1148,26 @@
       if(dst.k === 'tile'){ if(+dst.v !== v) moveSlot(v, RO.sl.indexOf(+dst.v)); ui.sel = null; return true; }
       if(dst.k === 'slot'){ moveSlot(v, +dst.v); ui.sel = null; return true; }
       if(dst.k === 'rack') return null;
-      if(dst.k === 'at'){ if(S.turn !== me || S.phase !== 'discard') return null; if(S.must){ EG.toast('Önce elini açmalısın'); return null; } return {t:v}; }
+      if(dst.k === 'at'){ if(S.turn !== me || S.phase !== 'discard') return null; if(S.must){ EG.toast('Önce elini açmalısın'); return null; } if(mod.key === 'o101' && !islOk(S, me, ui, v)) return null; return {t:v}; }
       if(dst.k === 'fin'){ if(S.turn !== me || S.phase !== 'discard') return null; if(mod.key === 'okey'){ if(winWith(S, S.h[me], v)) return {f:v}; } else if(S.op[me] && S.h[me].length === 1) return {t:v}; EG.toast('Elin henüz bitmiyor'); return null; }
       if(dst.k === 'gap'){ ui.sel = v; var f2 = document.createElement('i'); f2.setAttribute('data-x', 'gap'); f2.setAttribute('data-v', dst.v); return mod.click(S, me, f2, ui); }
       if(dst.k === 'g'){ if(mod.key === 'o101' && S.turn === me && S.op[me] && !S.opNow){ var gg = S.tb[+dst.v]; if(gg){ var sd = canAdd(S, gg, v, dst.sd) || canAdd(S, gg, v); if(sd) return {is:v, g:+dst.v, sd:sd}; if(swapIdx(S, gg, v) >= 0) return {sw:v, g:+dst.v}; EG.toast('Bu taş bu pere uymuyor'); return null; } }
         ui.sel = v; var f = document.createElement('i'); f.setAttribute('data-x', 'g'); f.setAttribute('data-v', dst.v); return mod.click(S, me, f, ui); }
       return null; }
+    function islOk(S, me, ui, v){ if(!islek(S, v) || S.h[me].length <= 1) return true; if(ui.islW === v && Date.now() - (ui.islT || 0) < 6000) return true; ui.islW = v; ui.islT = Date.now(); EG.toast('⚠️ İşlek taş! Atarsan 101 ceza — yine de atmak için tekrar at'); return false; }
+    /* bitirilen eli gruplara ayırıp göster */
+    function finGroups(S, rest, how){ var gs = [], left = rest.slice();
+      try{ if(how === 'c'){ gs = pairList(S, rest); } else { var R = realize(S, rest, bestOpen(S, rest, true).g); gs = R.groups.map(function(g){ return g.t.filter(function(t){ return t != null; }); }); }
+        gs.forEach(function(g){ g.forEach(function(t){ var k = left.indexOf(t); if(k >= 0) left.splice(k, 1); }); }); }catch(e){ gs = []; left = rest.slice(); }
+      if(left.length) gs.push(left); return gs; }
+    function finHtml(S, F){ if(!F) return ''; return '<div class="egFG"><small>' + EG.esc(EG.name(S, F.by)) + ' eli:</small><div class="r">' + F.g.map(function(g){ return '<div class="g">' + g.map(function(t){ return EG.tile(t, 'sm', '', S.ok); }).join('') + '</div>'; }).join('') + '<div class="g f">' + EG.tile(F.f, 'sm', '', S.ok) + '</div></div></div>'; }
     /* ---------------- OKEY ---------------- */
     function endHand(S, w, how){ if(w >= 0) S.sc[w] += how === 'c' ? 2 : 1;
       var rows = ''; for(var i = 0; i < 4; i++) rows += '<tr><td>' + EG.esc(EG.name(S, i)) + '</td><td><b>' + S.sc[i] + '</b></td></tr>';
-      S.sum = '<table><tr><th></th><th>Puan</th></tr>' + rows + '</table>';
+      S.sum = (w >= 0 ? finHtml(S, S.finG) : '') + '<table><tr><th></th><th>Puan</th></tr>' + rows + '</table>';
       if(S.hn >= S.hmax){ var mx = Math.max.apply(null, S.sc), W = []; S.sc.forEach(function(v, i){ if(v === mx) W.push(i); }); S.over = {w:W, txt:S.hmax + ' el bitti' + (w >= 0 ? ' · son eli ' + EG.name(S, w) + ' bitirdi' : ''), html:S.sum}; return; }
       S.wait = {txt:w >= 0 ? '🎉 ' + EG.name(S, w) + ' eli bitirdi' + (how === 'c' ? ' (çiftten +2)' : ' (+1)') : '🤝 Deste bitti, el berabere', html:S.sum}; S.fx = 'win'; }
-    function nextOkey(S){ S.wait = null; S.dealer = (S.dealer + 1) % 4; deal(S, 14); S.log = ''; }
+    function nextOkey(S){ S.wait = null; S.finG = null; S.dealer = (S.dealer + 1) % 4; deal(S, 14); S.log = ''; }
     EG.reg({key:'okey', name:'OKEY', ic:'🀄', ptxt:'4 kişi', min:4, max:4, fixed:4,
       init:function(S){ S.sc = [0, 0, 0, 0]; S.hn = 0; S.hmax = 5; S.dealer = 3; S.rs0 = S.rs; deal(S, 14); },
       sub:function(S){ return 'El ' + S.hn + '/' + S.hmax + ' · Deste ' + S.deck.length; },
@@ -1153,7 +1175,7 @@
       act:function(S, by, a){ if(S.wait){ if(!a.nh) return false; nextOkey(S); return true; } if(by !== S.turn) return false; var h = S.h[by];
         if(S.phase === 'draw'){ if(a.dk){ if(!S.deck.length){ endHand(S, -1); return true; } h.push(S.deck.pop()); S.phase = 'discard'; S.nt = h[h.length - 1]; S.ntBy = by; S.ntK = (S.ntK || 0) + 1; S.an = [{t:1, c:null, from:'deck', to:'nt:' + by}]; return true; }
           if(a.dp){ var p = S.dis[prev(by)]; if(!p.length) return false; S.an = [{t:1, c:p[p.length - 1], from:'tk' + prev(by), to:'nt:' + by}]; S.nt = p[p.length - 1]; S.ntBy = by; S.ntK = (S.ntK || 0) + 1; h.push(p.pop()); S.phase = 'discard'; S.log = EG.name(S, by) + ' yandan aldı'; return true; } return false; }
-        if(a.f != null){ if(h.indexOf(a.f) < 0) return false; var how = winWith(S, h, a.f); if(!how) return false; h.splice(h.indexOf(a.f), 1); S.dis[by].push(a.f); endHand(S, by, how); return true; }
+        if(a.f != null){ if(h.indexOf(a.f) < 0) return false; var how = winWith(S, h, a.f); if(!how) return false; h.splice(h.indexOf(a.f), 1); S.dis[by].push(a.f); S.finG = {by:by, f:a.f, g:finGroups(S, h, how)}; endHand(S, by, how); return true; }
         if(a.t == null || h.indexOf(a.t) < 0) return false; h.splice(h.indexOf(a.t), 1); S.dis[by].push(a.t); S.lastBy = by; S.an = [{t:1, c:a.t, from:'seat:' + by, to:'last'}]; S.turn = (by + 1) % 4; S.phase = 'draw'; S.log = '';
         if(!S.deck.length) endHand(S, -1); return true; },
       bot:function(S, i){ if(S.turn !== i) return null; var h = S.h[i];
@@ -1161,13 +1183,11 @@
         var w = findWin(S, h); if(w != null) return {f:w}; return {t:worst(S, h)}; },
       lp:function(S, me, src, ui){ if(src.k !== 't') return null; var g = blockOf(+src.v); if(!g) return null; ui.grp = g; ui.sel = null; return true; },
       view:function(S, me, ui){ var h = FELT;
-        h += plates(S, me, function(i){ return [['Puan', S.sc[i], 'p']]; }) + corners(S, me, false);
-        h += '<div style="position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;gap:22px;align-items:flex-start">' + deckG(S, false) + '</div>';
-        if(S.log) h += '<div class="msg" style="top:160px">' + S.log + '</div>';
+        h += pboxes(S, function(i){ return 'Puan ' + S.sc[i]; }) + corners(S, me, false) + deckG(S, me, '');
         var mine = S.turn === me, can = mine && S.phase === 'discard' && !S.wait ? findWin(S, S.h[me], ui.sel) : null;
-        if(can != null) h += '<button type="button" class="bt g" data-x="fin" style="position:absolute;left:50%;top:194px;transform:translateX(-50%);box-shadow:0 0 18px #4ade80;z-index:6">🏁 BİTİR</button>';
-        h += rack2(S, me, ui, false);
-        if(mine && !S.wait) h += '<div class="msg" style="top:246px;font-size:12px;padding:3px 12px">' + (S.phase === 'draw' ? '👉 Taş çek ya da soldaki taşı al' : '👉 Taşı sağdaki kutuya at' + (can != null ? ' · bitirmek için göstergeye sürükle' : '')) + '</div>';
+        h += hint(S, me, S.log || (mine && !S.wait ? (S.phase === 'draw' ? '👉 Desteden çek ya da soldaki taşı al' : (can != null ? '🏁 Elin bitiyor — BİTİR\'e bas' : '')) : ''));
+        var fin = '<button type="button" class="egAc fin' + (can != null ? ' on' : '') + '" data-x="fin"' + (can != null ? '' : ' disabled') + '>🏁 BİTİR</button>';
+        h += rack2(S, me, ui, false, '', fin);
         return h; },
       drop:function(S, me, src, dst, ui){ return dropT(S, me, src, dst, ui, this); },
       click:function(S, me, x, ui){ var k = x.getAttribute('data-x'), v = +x.getAttribute('data-v');
@@ -1175,7 +1195,7 @@
         if(k === 'ss'){ RO.sl = arrange(S, S.h[me], 's'); ui.sel = null; return true; } if(k === 'sc'){ RO.sl = arrange(S, S.h[me], 'c'); ui.sel = null; return true; } if(k === 'sl') return slotClick(ui, v);
         if(S.turn !== me) return null;
         if(S.phase === 'draw'){ if(k === 'dk') return {dk:1}; if(k === 'dp') return {dp:1}; return null; }
-        if(k === 'at' && ui.sel != null) return {t:ui.sel};
+        if(k === 'at' && ui.sel != null) return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel};
         if(k === 'fin'){ var w = findWin(S, S.h[me], ui.sel); return w != null ? {f:w} : null; }
         return null; }
     });
@@ -1224,14 +1244,15 @@
     function isle(S, h, t, g, side){ h.splice(h.indexOf(t), 1); if(g.k === 'set'){ g.t.push(t); g.sz++; if(!isJ(S, t)) g.cols.push(face(S, t)[0]); } else if(side === 's'){ g.t.unshift(t); g.s--; g.L++; } else { g.t.push(t); g.L++; } }
     function hval(S, h){ var v = 0; h.forEach(function(t){ v += isJ(S, t) ? S.ok[1] : tval(S, t); }); return v; }
     function end101(S, w, okeyFin){ var mul = okeyFin ? 2 : 1, rows = '';
-      var dd = [0, 0, 0, 0]; for(var i = 0; i < 4; i++){ var d; if(i === w) d = okeyFin ? -202 : -101; else if(!S.op[i]) d = 202 * mul; else d = hval(S, S.h[i]) * (S.op[i] === 'c' ? 2 : 1) * mul; S.sc[i] += d; dd[i] = d; }
+      var dd = [0, 0, 0, 0]; for(var i = 0; i < 4; i++){ var d; if(i === w) d = okeyFin ? -202 : -101; else if(!S.op[i]) d = 202 * mul; else d = hval(S, S.h[i]) * (S.op[i] === 'c' ? 2 : 1) * mul; S.sc[i] += d; dd[i] = d + ((S.pen && S.pen[i]) || 0); }
+      (S.hist || (S.hist = [])).push(dd.slice());
       var ord = [0, 1, 2, 3].sort(function(a, b){ return S.sc[a] - S.sc[b] || a - b; });
       var lastRk = 0; ord.forEach(function(i, ri){ var d = dd[i], rk = ri > 0 && S.sc[ord[ri - 1]] === S.sc[i] ? lastRk : ri + 1; lastRk = rk; rows += '<tr><td><b>' + rk + '.</b></td><td>' + EG.esc(EG.name(S, i)) + '</td><td>' + (S.op[i] ? (S.op[i] === 'c' ? 'Çift açtı' : 'Açtı') : 'Açmadı') + '</td><td>' + (d > 0 ? '+' : '') + d + '</td><td><b>' + S.sc[i] + '</b></td></tr>'; });
       S.sum = '<table><tr><th></th><th></th><th></th><th>Ceza</th><th>Toplam</th></tr>' + rows + '</table>';
       if(S.hn >= S.hmax){ var mn = Math.min.apply(null, S.sc), W = []; S.sc.forEach(function(v, i){ if(v === mn) W.push(i); }); S.over = {w:W, txt:S.hmax + ' el bitti · en az puan kazanır', html:S.sum}; return; }
       S.wait = {txt:w >= 0 ? '🎉 ' + EG.name(S, w) + ' eli bitirdi' + (okeyFin ? ' (okeyle ×2!)' : '') : '🤝 Deste bitti', html:S.sum}; S.fx = 'win'; }
     function next101(S){ S.wait = null; S.dealer = (S.dealer + 1) % 4; init101hand(S); S.log = ''; }
-    function init101hand(S){ deal(S, 21); S.op = [false, false, false, false]; S.opv = ['', '', '', '']; S.tb = []; S.lastBy = -1; S.bar = {s:101, c:5}; S.must = false; S.opNow = false; }
+    function init101hand(S){ S.pen = [0, 0, 0, 0]; S.penN = null; deal(S, 21); S.op = [false, false, false, false]; S.opv = ['', '', '', '']; S.tb = []; S.lastBy = -1; S.bar = {s:101, c:5}; S.must = false; S.opNow = false; }
     EG.reg({key:'o101', name:'101 OKEY', ic:'🀄', ptxt:'4 kişi', min:4, max:4, fixed:4,
       opts:[{k:'kat', v:[[0, 'KATLAMASIZ'], [1, 'KATLAMALI']]}], defOpt:function(){ return {kat:0}; },
       init:function(S, o){ S.kat = o && +o.kat === 1; S.sc = [0, 0, 0, 0]; S.hn = 0; S.hmax = 5; S.dealer = 3; S.rs0 = S.rs; init101hand(S); },
@@ -1257,7 +1278,9 @@
           isle(S, h, a.is, g, side);
           S.log = EG.name(S, by) + ' taş işledi'; if(!h.length){ end101(S, by, false); } return true; }
         if(a.t == null || h.indexOf(a.t) < 0 || S.must) return false; if(h.length === 1 && !S.op[by]) return false;
+        var isl = h.length > 1 && islek(S, a.t);
         h.splice(h.indexOf(a.t), 1); S.dis[by].push(a.t); S.opNow = false; S.lastBy = by; S.an = [{t:1, c:a.t, from:'seat:' + by, to:'last'}];
+        if(isl){ S.sc[by] += 101; if(!S.pen) S.pen = [0, 0, 0, 0]; S.pen[by] += 101; S.penN = {i:by, v:101, k:(S.penN ? S.penN.k : 0) + 1}; S.fx = 'hit'; }
         if(!h.length && S.op[by]){ end101(S, by, isJ(S, a.t)); return true; }
         S.turn = (by + 1) % 4; S.phase = 'draw'; S.log = ''; if(!S.deck.length) end101(S, -1, false); return true; },
       bot:function(S, i){ if(S.turn !== i) return null; var h = S.h[i];
@@ -1270,24 +1293,32 @@
         return {t:worst(S, h, function(t){ return S.tb.some(function(g){ return canAdd(S, g, t); }); })}; },
       lp:function(S, me, src, ui){ if(src.k !== 't') return null; var g = blockOf(+src.v); if(!g) return null; ui.grp = g; ui.sel = null; return true; },
       view:function(S, me, ui){ var h = FELT;
-        h += plates(S, me, function(i){ return [S.op[i] ? ['Açtı', S.opv[i], 'g'] : ['Açmadı', '–'], ['Ceza', S.sc[i], 'p']]; }) + corners(S, me, true);
-        h += '<div style="position:absolute;left:90px;top:6px;display:flex;gap:5px;z-index:4"><span class="cnt" style="position:static;background:' + (S.kat ? '#7f1d1d' : '#1e3a8a') + '">' + (S.kat ? 'Katlamalı' : 'Katlamasız') + '</span><span class="cnt" style="position:static">Baraj ' + S.bar.s + ' · ' + S.bar.c + ' çift</span></div>';
-        h += '<div style="position:absolute;left:90px;top:30px;display:flex;gap:6px;align-items:flex-start">' + deckG(S, true) + '</div>';
-        var nt = 0; S.tb.forEach(function(g){ nt += g.t.length; }); var sz = nt > 60 ? ' g3' : (nt > 36 ? ' g2' : '');
-        var sec = '';
-        for(var o = 0; o < 4; o++){ var gs = []; S.tb.forEach(function(g, gi){ if(g.o === o) gs.push([g, gi]); }); if(!gs.length) continue; var oc = ['#4ade80', '#60a5fa', '#f472b6', '#fbbf24'][(o - me + 4) % 4];
-          sec += '<div class="egOw"><div class="lb" style="color:' + oc + '">' + EG.esc(EG.name(S, o)) + ' · ' + S.opv[o] + '</div><div class="gl">' + gs.map(function(x){ var g = x[0], gi = x[1], ok = ui.sel != null && S.turn === me && S.op[me] && !S.opNow && canAdd(S, g, ui.sel);
-            return '<div class="grp' + (ok ? ' ok' : '') + '" style="--oc:' + oc + '" data-x="g" data-v="' + gi + '">' + g.t.map(function(t){ return EG.tile(t, 'xs', '', S.ok); }).join('') + '</div>'; }).join('') + '</div></div>'; }
-        h += '<div class="egTb' + sz + '">' + (sec || '<div style="margin:auto;font:800 12px Arial;color:rgba(255,255,255,.35)">Henüz kimse elini açmadı</div>') + '</div>';
-        if(S.log) h += '<div class="msg" style="top:218px;left:520px">' + S.log + '</div>';
+        if(S.penN && PEN.k !== S.penN.k + ':' + S.hn){ PEN.k = S.penN.k + ':' + S.hn; PEN.at = Date.now(); PEN.i = S.penN.i; PEN.v = S.penN.v; EG.later(1900); }
+        h += pboxes(S, function(i){ return S.op[i] ? 'Açtı · ' + S.opv[i] : 'Açmadı'; }) + corners(S, me, true);
+        h += deckG(S, me, '<span class="br">Baraj ' + S.bar.s + ' · ' + S.bar.c + ' çift</span>');
+        var half = [[], []];
+        for(var o = 0; o < 4; o++){ var gs = []; S.tb.forEach(function(g, gi){ if(g.o === o) gs.push([g, gi]); }); if(!gs.length) continue; var pp = EG.pos(S, o), side = pp === 'b' || pp === 'l' ? 0 : 1, oc = ['#4ade80', '#60a5fa', '#f472b6', '#fbbf24'][(o - me + 4) % 4];
+          half[side].push({n:gs.reduce(function(a, x){ return a + x[0].t.length; }, 0), h:'<div class="egOw"><div class="lb" style="color:' + oc + '">' + EG.esc(EG.name(S, o).replace('🤖 ', '')) + ' · ' + S.opv[o] + '</div><div class="gl">' + gs.map(function(x){ var g = x[0], gi = x[1], ok = ui.sel != null && S.turn === me && S.op[me] && !S.opNow && canAdd(S, g, ui.sel);
+            return '<div class="grp' + (ok ? ' ok' : '') + '" style="--oc:' + oc + '" data-x="g" data-v="' + gi + '">' + g.t.map(function(t){ return EG.tile(t, 'xs', '', S.ok); }).join('') + '</div>'; }).join('') + '</div></div>'}); }
+        half.forEach(function(H, k){ var nt = H.reduce(function(a, x){ return a + x.n; }, 0), sz = nt > 36 ? ' g3' : (nt > 24 ? ' g2' : ''); h += '<div class="egTbH ' + (k ? 'r' : 'l') + sz + '">' + H.map(function(x){ return x.h; }).join('') + '</div>'; });
         var mine = S.turn === me, h2 = S.h[me], key = h2.slice().sort().join(',') + ':' + S.hn;
         if(VC.k !== key){ VC.k = key; VC.v = bestOpen(S, h2).v; VC.p = pairList(S, h2).length; }
-        if(mine && S.phase === 'discard' && S.op[me] && !S.opNow && !S.wait){ var nbx = bestOpen(S, S.h[me]), npx = pairList(S, S.h[me]).length; if((nbx.g && nbx.g.length) || npx) h += '<div style="position:absolute;left:50%;top:228px;transform:translateX(-50%);z-index:6"><button type="button" class="bt g sm" data-x="np" style="box-shadow:0 0 14px #4ade80">📂 PER AÇ' + (nbx.g && nbx.g.length ? ' · ' + nbx.g.length + ' per' : '') + (npx ? ' · ' + npx + ' çift' : '') + '</button></div>'; }
-        if(mine && S.phase === 'discard' && !S.op[me] && !S.wait) h += '<div style="position:absolute;left:50%;top:228px;transform:translateX(-50%);display:flex;gap:10px;z-index:6"><button type="button" class="bt g sm" data-x="ops"' + (VC.v >= S.bar.s ? ' style="box-shadow:0 0 14px #4ade80"' : ' disabled') + '>📂 SERİ AÇ (' + VC.v + ')</button><button type="button" class="bt g sm" data-x="opc"' + (VC.p >= S.bar.c ? ' style="box-shadow:0 0 14px #4ade80"' : ' disabled') + '>ÇİFT AÇ (' + VC.p + ')</button></div>';
-        if(!S.op[me]) h += '<div class="cnt" style="right:150px;top:200px;font-size:11px;background:' + (VC.v >= S.bar.s || VC.p >= S.bar.c ? '#15803d' : 'rgba(0,0,0,.7)') + '">Elin ' + VC.v + ' · ' + VC.p + ' çift</div>';
-        h += rack2(S, me, ui, true);
-        if(mine && !S.wait && !(S.phase === 'discard' && !S.op[me])) h += '<div class="msg" style="top:246px;font-size:12px;padding:3px 12px">' + (S.phase === 'draw' ? '👉 Taş çek ya da soldaki taşı al' : (S.must ? '⚠️ Yandan aldın — önce elini açmalısın' : (S.op[me] && !S.opNow ? '👉 Taşı perin üstüne bırak → işlenir · sonra at' : '👉 Taşı sağdaki kutuya at'))) + '</div>';
+        var dis = mine && S.phase === 'discard' && !S.wait, acL = '', acR = '';
+        if(!S.op[me]){ var cs = dis && VC.v >= S.bar.s, cc = dis && VC.p >= S.bar.c;
+          acL = '<button type="button" class="egAc' + (cc ? ' on' : '') + '" data-x="opc"' + (cc ? '' : ' disabled') + '>ÇİFT AÇ (' + VC.p + ')</button>';
+          acR = '<button type="button" class="egAc' + (cs ? ' on' : '') + '" data-x="ops"' + (cs ? '' : ' disabled') + '>SERİ AÇ (' + VC.v + ')</button>'; }
+        else if(dis && !S.opNow){ var nbx = bestOpen(S, S.h[me]), npx = pairList(S, S.h[me]).length; if((nbx.g && nbx.g.length) || npx) acR = '<button type="button" class="egAc on" data-x="np">PER AÇ' + (nbx.g && nbx.g.length ? ' · ' + nbx.g.length : '') + (npx ? ' · ' + npx + 'ç' : '') + '</button>'; }
+        h += hint(S, me, S.log || (mine && !S.wait ? (S.phase === 'draw' ? '👉 Desteden çek ya da soldaki taşı al' : (S.must ? '⚠️ Yandan aldın — önce elini açmalısın' : (S.op[me] && !S.opNow ? '👉 Taşı pere bırak → işlenir · sonra at' : ''))) : ''));
+        h += rack2(S, me, ui, true, acL, acR);
         return h; },
+      topx:function(S){ return '<button type="button" class="egDf" data-a="df" title="Defter">📒</button><span class="egKt' + (S.kat ? ' on' : '') + '">' + (S.kat ? 'KATLAMALI' : 'KATLAMASIZ') + '</span>'; },
+      defter:function(S, me){ var H = S.hist || [], th = '<th></th><th></th>', rows = '';
+        for(var e = 0; e < S.hmax; e++) th += '<th>' + (e + 1) + '. el</th>';
+        var ord = [0, 1, 2, 3].sort(function(a, b){ return S.sc[a] - S.sc[b] || a - b; });
+        ord.forEach(function(i, ri){ rows += '<tr' + (i === me ? ' class="me"' : '') + '><td><b>' + (ri + 1) + '.</b></td><td>' + EG.esc(EG.name(S, i).replace('🤖 ', '')) + '</td>';
+          for(var e2 = 0; e2 < S.hmax; e2++){ var v = H[e2] ? H[e2][i] : (e2 === H.length && S.pen && S.pen[i] ? S.pen[i] : null); rows += '<td' + (v > 0 ? ' class="p"' : '') + '>' + (v == null ? '–' : (v > 0 ? '+' : '') + v) + '</td>'; }
+          rows += '<td><b>' + S.sc[i] + '</b></td></tr>'; });
+        return '<p style="font-size:12px;color:#c7d2fe">' + (S.kat ? 'Katlamalı' : 'Katlamasız') + ' · Baraj ' + S.bar.s + ' · ' + S.bar.c + ' çift · El ' + S.hn + '/' + S.hmax + '</p><table class="egDfT"><tr>' + th + '<th>Toplam</th></tr>' + rows + '</table><p style="font-size:11px;color:#9fb0cf">En az puan kazanır · işlek taş atmak +101 ceza</p>'; },
       drop:function(S, me, src, dst, ui){ return dropT(S, me, src, dst, ui, this); },
       click:function(S, me, x, ui){ var k = x.getAttribute('data-x'), v = +x.getAttribute('data-v');
         if(k === 't') return rackClick(S, me, ui, v);
@@ -1298,13 +1329,55 @@
         if(k === 'ia') return {ia:1}; if(k === 'np') return {np:1};
         if(k === 'gap'){ var pr = String(x.getAttribute('data-v')).split(':'); if(ui.sel == null){ EG.toast('Önce ıstakadan bir taş seç'); return null; } if(!S.op[me] || S.opNow){ EG.toast(S.opNow ? 'Eli ilk açan, açtığı elde işleme yapamaz' : 'İşlemek için önce elini açmalısın'); return null; } if(!canAdd(S, S.tb[+pr[0]], ui.sel, pr[1])){ EG.toast('Bu taş buraya uymuyor'); return null; } return {is:ui.sel, g:+pr[0], sd:pr[1]}; }
         if(k === 'fin' && ui.sel != null){ if(S.op[me] && S.h[me].length === 1) return {t:ui.sel}; EG.toast('Elin henüz bitmiyor'); return null; }
-        if(k === 'at' && ui.sel != null) return {t:ui.sel};
+        if(k === 'at' && ui.sel != null) return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel};
         if(k === 'g'){ if(ui.sel == null){ EG.toast('Önce rafından bir taş seç'); return null; } if(!S.op[me]){ EG.toast('İşlemek için önce elini açmalısın'); return null; } if(S.opNow){ EG.toast('Eli ilk açan, açtığı elde işleme yapamaz'); return null; } if(!canAdd(S, S.tb[v], ui.sel)){ if(swapIdx(S, S.tb[v], ui.sel) >= 0) return {sw:ui.sel, g:v}; EG.toast('Bu taş bu gruba uymuyor'); return null; } return {is:ui.sel, g:v}; }
-        if(k === 'at' && ui.sel != null) return {t:ui.sel};
+        if(k === 'at' && ui.sel != null) return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel};
         return null; }
     });
     EG.__okey = {allGroups:allGroups, counts:counts, bestOpen:bestOpen, pairList:pairList, findWin:findWin};
   })();
+
+
+  /* ===== Okey / 101 yeni masa (06.12) ===== */
+  (function(){ var C = [
+  '.egT.bk.im,.egC.bk.im{background:#2a1a55 url(' + (window.__MC_ARKA || '') + ') center/100% 100% no-repeat!important;border-color:#c9a24a!important}.egT.bk.im u,.egC.bk.im u{display:none}',
+  '#egG .felt.red{background:radial-gradient(ellipse at 50% 40%,#7c1d2a,#4d0f19 70%,#2e0710)!important;border-color:#3d2410!important}',
+  '#egG .felt.okf{background:radial-gradient(ellipse at 50% 45%,#23784a,#155c34 65%,#0f4627)!important;border:6px solid #3d2410!important;border-radius:16px!important;box-shadow:inset 0 0 0 2px #c9a24a,inset 0 10px 40px rgba(0,0,0,.4),0 10px 24px rgba(0,0,0,.55)!important}',
+  '#egG[data-g=okey] .egT:not(.bk),#egG[data-g=o101] .egT:not(.bk){background:linear-gradient(180deg,#fff,#f1ece0)!important;border:1px solid #c9bfa5!important;box-shadow:0 2px 0 #b9ad8f,0 3px 4px rgba(0,0,0,.35)!important;border-radius:5px}',
+  '#egG[data-g=okey] .egT b,#egG[data-g=o101] .egT b{text-shadow:none!important;font-weight:900}#egG[data-g=okey] .egT i,#egG[data-g=o101] .egT i{box-shadow:none!important}',
+  '#egG[data-g=okey] .egT.r,#egG[data-g=o101] .egT.r{color:#d62828}#egG[data-g=okey] .egT.y,#egG[data-g=o101] .egT.y{color:#e09c00}#egG[data-g=okey] .egT.g,#egG[data-g=o101] .egT.g{color:#15994a}#egG[data-g=okey] .egT.b,#egG[data-g=o101] .egT.b{color:#1e6fd6}#egG[data-g=okey] .egT.p,#egG[data-g=o101] .egT.p,#egG .egT.jk{color:#111}',
+  '#egG .egT.jk b{font:1000 24px/1 Georgia,serif;margin-top:auto;margin-bottom:auto}#egG .rack.r3 .egT.jk b{font-size:26px;margin-top:auto}',
+  '#egG[data-g=okey] .egT.ok,#egG[data-g=o101] .egT.ok{box-shadow:0 0 0 2px #ffd36b,0 2px 0 #b9ad8f,0 0 10px #ffd36b!important}',
+  '#egG[data-g=okey] .rack.r3 .egT,#egG[data-g=o101] .rack.r3 .egT{border:1px solid #b9ad8f!important;box-shadow:0 3px 0 #a0916e,0 5px 6px rgba(0,0,0,.4)!important}',
+  '#egG[data-g=okey] .rack.r3 .egT.sel,#egG[data-g=o101] .rack.r3 .egT.sel{box-shadow:0 0 0 2px #4ade80,0 6px 10px rgba(0,0,0,.6)!important}#egG[data-g=okey] .rack.r3 .egT.gp,#egG[data-g=o101] .rack.r3 .egT.gp{box-shadow:0 0 0 2px #60a5fa,0 0 12px #60a5fa!important}',
+  '#egG[data-g=okey] .rack.r3 .egT.nw,#egG[data-g=o101] .rack.r3 .egT.nw{box-shadow:0 0 0 2px #4ade80,0 0 16px #4ade80!important}',
+  '#egG .egT.isl::after{content:"";position:absolute;left:14%;right:14%;bottom:3px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f5c84b,#ffe9a0,#f5c84b);box-shadow:0 0 6px #ffcf4a}',
+  '#egG[data-g=okey] .rack.r3,#egG[data-g=o101] .rack.r3{left:112px;right:112px;background:linear-gradient(180deg,#c88a4a 0%,#a8682f 47%,#6e3d14 50%,#b07438 53%,#8a531f 100%)!important;border:3px solid #5a3410!important;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.35)!important}',
+  '#egG .egSdL,#egG .egSdR{position:absolute;bottom:4px;width:98px;height:180px;z-index:6}#egG .egSdL{left:6px}#egG .egSdR{right:6px}',
+  '#egG .egDz{position:absolute;left:0;right:0;top:56px;height:62px;border-radius:10px;background:linear-gradient(180deg,#fffaf0,#efe4cc);color:#5a3410;border:2px solid #c9a76a;font:900 12px Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 #b08a50;cursor:pointer;padding:0}#egG .egDz span{font:1000 19px Arial}',
+  '#egG .egIs{position:absolute;left:4px;right:4px;top:126px;height:34px;border-radius:10px;background:linear-gradient(180deg,#fffaf0,#efe4cc);color:#5a3410;border:2px solid #c9a76a;font:900 12px Arial;box-shadow:0 3px 0 #b08a50;cursor:pointer;padding:0}#egG .egIs:disabled{opacity:.5;cursor:default}#egG .egIs.g{background:linear-gradient(180deg,#5be37a,#1f9d45);color:#fff;border-color:#86efac;box-shadow:0 3px 0 #126b2d,0 0 12px rgba(74,222,128,.6)}',
+  '#egG .egAc{position:absolute;left:4px;right:4px;top:126px;height:34px;border-radius:11px;border:0;background:linear-gradient(180deg,#5be37a,#1f9d45);color:#fff;font:900 11px Arial;box-shadow:0 3px 0 #126b2d;white-space:nowrap;cursor:pointer;padding:0}#egG .egAc:disabled{opacity:.42;cursor:default;filter:saturate(.6)}#egG .egAc.on{box-shadow:0 3px 0 #126b2d,0 0 14px #4ade80;animation:egRg 1s ease-in-out infinite alternate}#egG .egAc.fin{font-size:13px}',
+  '#egG .egMid{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:4}#egG .egMid .br{font:900 10px Arial;color:#e2f5e8;background:rgba(0,0,0,.4);padding:2px 9px;border-radius:9px;white-space:nowrap}#egG .egMid .br.kt{background:rgba(127,29,29,.85)}',
+  '#egG .egMid .dk{position:relative;cursor:pointer;border-radius:8px}#egG .egMid .dk i{position:absolute;right:-12px;bottom:-6px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:#0b2e18;border:1.5px solid #c9a24a;color:#fff;font:900 11px/17px Arial;font-style:normal;text-align:center;box-sizing:border-box}',
+  '#egG .egMid .dk.can{animation:egDk 1s ease-in-out infinite alternate}@keyframes egDk{from{filter:drop-shadow(0 0 4px #ffd36b)}to{filter:drop-shadow(0 0 14px #ffd36b) brightness(1.08)}}',
+  '#egG .egMid .gs{display:flex;flex-direction:column;align-items:center;gap:2px}#egG .egMid .gs small{font:900 10px Arial;color:#e2f5e8}',
+  '.egT.md{width:48px;height:68px;border-radius:7px}.egT.md b{font-size:27px;margin-top:9px}.egT.md i{width:8px;height:8px;margin-top:7px}',
+  '#egG .egNp{position:absolute;z-index:7;display:flex;align-items:center;gap:5px;white-space:nowrap}#egG .egNp.q-b{left:50%;top:222px;transform:translateX(-50%)}#egG .egNp.q-t{left:50%;top:-46px;transform:translateX(-50%)}',
+  '#egG .egNp.q-l,#egG .egNp.q-r{top:66px;width:68px;flex-direction:column;gap:3px}#egG .egNp.q-l{left:3px}#egG .egNp.q-r{right:3px}#egG .egNp.q-l .i,#egG .egNp.q-r .i{align-items:center}',
+  '#egG .egNp .av{position:relative;width:38px;height:38px;flex:0 0 auto}#egG .egNp .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #e8c36a;box-sizing:border-box;background:#1b2437}#egG .egNp .av span{display:flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:#1b2437;border:2px solid #9aa5c0;box-sizing:border-box;font-size:20px}',
+  '#egG .egNp .egRgS{position:absolute;left:-5px;top:-5px;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}#egG .egNp .egRgC{transition:stroke-dashoffset 1s linear}#egG .egNp.on .av img{border-color:#5be37a;box-shadow:0 0 8px #5be37a}#egG .egNp.out{opacity:.5}',
+  '#egG .egNp .i{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}#egG .egNp .n{height:18px;min-width:64px;max-width:110px;padding:0 10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;text-overflow:ellipsis;color:#fff;font:900 11px Arial;text-shadow:0 1px 2px #000;background-size:100% 100%;background-repeat:no-repeat;border-radius:9px}',
+  '#egG .egNp .n.pl{background-color:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18)}#egG .egNp.q-l .n,#egG .egNp.q-r .n{max-width:68px;min-width:0;padding:0 6px}#egG .egNp .s{font:800 9px Arial;color:#d8f5df;background:rgba(0,0,0,.45);padding:1px 7px;border-radius:7px;white-space:nowrap}',
+  '#egG .egPen{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:1000 16px Arial;font-style:normal;color:#ff4d4d;text-shadow:0 0 6px #000,0 1px 0 #000;animation:egPen 1.8s ease-out forwards;pointer-events:none}@keyframes egPen{0%{opacity:0;translate:0 8px;scale:.6}15%{opacity:1;translate:0 0;scale:1.15}75%{opacity:1}100%{opacity:0;translate:0 -14px}}',
+  '#egG .egHn{position:absolute;left:50%;top:186px;transform:translateX(-50%);max-width:300px;overflow:hidden;text-overflow:ellipsis;font:900 11px Arial;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,211,107,.45);padding:3px 10px;border-radius:12px;white-space:nowrap;z-index:5}',
+  '#egG .egTbH{position:absolute;top:24px;height:190px;width:288px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 32px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 32px,rgba(6,40,20,.35);padding:2px 5px;box-sizing:border-box;overflow:hidden;z-index:3;display:flex;flex-direction:column;gap:1px}',
+  '#egG .egTbH.l{left:146px}#egG .egTbH.r{right:146px}#egG .egTbH .grp .egT.xs{width:24px;height:35px}#egG .egTbH .grp .egT.xs b{font-size:15px;margin-top:4px}#egG .egTbH .grp .egT.xs i{width:5px;height:5px;margin-top:3px}#egG .egTbH .grp.ok{box-shadow:0 0 0 2px #4ade80,0 0 12px rgba(74,222,128,.7)}#egG .egTbH .egOw .gl{gap:3px}',
+  '#egG .egTbH.g2 .grp .egT.xs{width:20px;height:30px}#egG .egTbH.g2 .grp .egT.xs b{font-size:13px;margin-top:3px}#egG .egTbH.g3 .grp .egT.xs{width:17px;height:25px}#egG .egTbH.g3 .grp .egT.xs b{font-size:11px;margin-top:2px}#egG .egTbH.g3 .grp .egT.xs i{display:none}',
+  '#egG .egKt{font:900 11px Arial;color:#dbeafe;background:rgba(30,58,138,.75);border:1px solid rgba(147,197,253,.5);padding:6px 10px;border-radius:10px;letter-spacing:.5px}#egG .egKt.on{background:rgba(127,29,29,.85);border-color:#fca5a5;color:#fee2e2}#egG .egDf{height:32px;min-width:38px;border-radius:9px;border:1.5px solid #c9a76a;background:linear-gradient(180deg,#fffaf0,#efe4cc);font-size:17px;cursor:pointer;box-shadow:0 2px 0 #b08a50}',
+  '#egG .egDfT td.p{color:#ff7a7a}#egG .egDfT tr.me td{color:#7dd3fc}#egG .egDfT{font-size:12px!important}#egG .egDfT td,#egG .egDfT th{padding:3px 7px!important}',
+  '#egG .egFG{display:flex;flex-direction:column;align-items:center;gap:4px}#egG .egFG small{font:800 12px Arial;color:#c7d2fe}#egG .egFG .r{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:580px}#egG .egFG .g{display:flex;gap:1px;padding:3px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}#egG .egFG .g.f{border-color:#ffd36b;background:rgba(255,211,107,.15)}',
+  '#egG .egFG .egT{background:linear-gradient(180deg,#fff,#f1ece0)!important;border:1px solid #c9bfa5!important;box-shadow:0 2px 0 #b9ad8f!important}#egG .egFG .egT b{text-shadow:none!important}#egG .egFG .egT.r{color:#d62828}#egG .egFG .egT.y{color:#e09c00}#egG .egFG .egT.g{color:#15994a}#egG .egFG .egT.b{color:#1e6fd6}#egG .egFG .egT.p{color:#111}'
+  ].join('\n'); var st = document.createElement('style'); st.id = 'egCss2'; st.textContent = C; (document.head || document.documentElement).appendChild(st); })();
 
   window.__EG_READY = true;
 })();
