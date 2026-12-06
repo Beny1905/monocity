@@ -107,9 +107,10 @@
     o.classList.toggle('dim', !r && !!v.dim); o.classList.toggle('hole', !!r);
     if(r){ var pd = 5, L = r.left - pd, T = r.top - pd, R = r.right + pd, B = r.bottom + pd;
       ring.style.display = 'block'; ring.style.left = L + 'px'; ring.style.top = T + 'px'; ring.style.width = (R - L) + 'px'; ring.style.height = (B - T) + 'px';
-      hand.style.display = 'block'; hand.style.left = Math.min(W0 - 34, r.left + r.width * 0.62) + 'px'; hand.style.top = Math.min(H0 - 38, r.top + r.height * 0.45) + 'px';
+      hand.style.display = v.lock ? 'none' : 'block'; hand.style.left = Math.min(W0 - 34, r.left + r.width * 0.62) + 'px'; hand.style.top = Math.min(H0 - 38, r.top + r.height * 0.45) + 'px';
       var set = function(b, x, y, w, h){ b.style.display = v.block === false ? 'none' : 'block'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.width = Math.max(0, w) + 'px'; b.style.height = Math.max(0, h) + 'px'; };
-      set(bks[0], 0, 0, W0, T); set(bks[1], 0, T, L, B - T); set(bks[2], R, T, W0 - R, B - T); set(bks[3], 0, B, W0, H0 - B);
+      if(v.lock){ set(bks[0], 0, 0, W0, H0); bks[1].style.display = bks[2].style.display = bks[3].style.display = 'none'; }
+      else { set(bks[0], 0, 0, W0, T); set(bks[1], 0, T, L, B - T); set(bks[2], R, T, W0 - R, B - T); set(bks[3], 0, B, W0, H0 - B); }
     } else {
       ring.style.display = 'none'; hand.style.display = 'none';
       bks.forEach(function(b, i){ if(i === 0 && v.block){ b.style.display = 'block'; b.style.left = '0px'; b.style.top = '0px'; b.style.width = W0 + 'px'; b.style.height = H0 + 'px'; } else b.style.display = 'none'; });
@@ -257,17 +258,34 @@
     if(!W.__mcModesMM || !W.__mcModesMM.soloDirect){ toast('Öğretici şu an başlatılamadı.'); return; }
     T = {on:true, n:1, ph:'wait', used:[], t0:Date.now()}; document.body.classList.add('mcTutOn');
     hook();
+    closePanels(); eqSwap();
+    try{ W.players = []; }catch(e){}
     try{ var m = $('#mainMenu'); if(m) m.style.display = 'none'; }catch(e){}
-    try{ W.__mcModesMM.soloDirect({mod:'ozel', tur:'4', zar:2, para:3, thb:'tr'}); }catch(e){ console.warn('tut start', e); }
+    var cfg = {mod:'ozel', tur:'4', zar:2, para:3, thb:'tr'}, tried = 0;
+    try{ W.__mcModesMM.soloDirect(cfg); }catch(e){ console.warn('tut start', e); }
     var w0 = Date.now();
     (function wait(){ if(!T) return; var ps = W.players || [];
-      if(ps.length >= 2 && ps[0] && ps[0].human && W.board && W.board.length){
-        ps.forEach(function(p){ p.properties = {}; p.pos = 0; p.money = 3000000; p.skip = 0; });
+      if(ps.length >= 2 && ps[0] && ps[0].human && W.board && W.board.length && gameOn()){
+        ps.forEach(function(p){ p.properties = {}; p.pos = 0; p.money = 3000000; p.skip = 0; p.diceSkin = 'white'; p.pawnColor = 'white'; }); classic();
         try{ renderBoard(); }catch(e){}
         T.ph = 'run'; tick(); return; }
-      if(Date.now() - w0 > 15000){ abort(); return; } setTimeout(wait, 300); })();
+      if(!tried && Date.now() - w0 > 6000){ tried = 1; try{ closePanels(); if(typeof W.quickStartGameAfterMode === 'function'){ W.__mcModesMM.soloDirect(cfg); } }catch(e){} }
+      if(Date.now() - w0 > 15000){ abort(); toast('Öğretici başlatılamadı, tekrar dene (Ayarlar → Öğretici)'); try{ var m2 = $('#mainMenu'); if(m2) m2.style.display = ''; }catch(e){} return; } setTimeout(wait, 300); })();
   }
-  function abort(){ show(null); unhook(); T = null; document.body.classList.remove('mcTutOn'); }
+  /* öğretici maçta her şey KLASİK: kuşanılanlar geçici olarak çıkarılır, bitince geri takılır */
+  var EQK = ['mc_equipped_board','mc_equipped_dice','mc_equipped_pawn','mc_equipped_fx','mc_equipped_dfx','mc_equipped_nfx','mc_equipped_nbox','mc_equipped_ct','mc_lg_lmf'];
+  function eqSwap(){ try{ if(localStorage.getItem('mc_tut_eqbak')) return; var b = {}; EQK.forEach(function(k){ b[k] = localStorage.getItem(k); }); localStorage.setItem('mc_tut_eqbak', JSON.stringify(b));
+      EQK.forEach(function(k){ if(k === 'mc_equipped_dice' || k === 'mc_equipped_pawn') localStorage.setItem(k, 'white'); else localStorage.removeItem(k); }); }catch(e){}
+    try{ W.__mcPickCos = null; }catch(e){} }
+  function eqBack(){ try{ var raw = localStorage.getItem('mc_tut_eqbak'); if(!raw) return; var b = JSON.parse(raw) || {}; EQK.forEach(function(k){ if(b[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, b[k]); }); localStorage.removeItem('mc_tut_eqbak'); }catch(e){} }
+  try{ if(localStorage.getItem('mc_tut_eqbak')) eqBack(); }catch(e){}
+  function classic(){ (W.players || []).forEach(function(p){ if(!p) return; p.diceSkin = 'white'; p.pawnColor = 'white'; var c = p.cos || (p.cos = {}); if(c.__tut) return; c.board = 'white'; c.dice = 'white'; c.pawn = 'white'; c.fx = ''; c.dfx = ''; c.nfx = ''; c.nbox = ''; c.ct = 'white'; c.lmf = ''; c.__tut = 1; }); }
+  function gameOn(){ var g = document.getElementById('game'); var mm = document.getElementById('mainMenu'); return !W.gameOver && !(mm && vis(mm)) && (!g || getComputedStyle(g).display !== 'none'); }
+  function closePanels(){
+    try{ $$('.show').forEach(function(e){ if(e.id === 'mcTutOv') return; var r = e.getBoundingClientRect(); if(r.width > innerWidth * 0.6 && r.height > innerHeight * 0.6 && getComputedStyle(e).position === 'fixed' && !/game|mainMenu|mcLobbyUI/.test(e.id)) e.classList.remove('show'); }); }catch(e){}
+    try{ ['f40Ov','mcModeOv','f14Set','mcTutHow'].forEach(function(id){ var e = document.getElementById(id); if(e){ e.classList.remove('show'); if(id === 'mcTutHow') e.remove(); } }); }catch(e){}
+  }
+  function abort(){ show(null); unhook(); T = null; eqBack(); document.body.classList.remove('mcTutOn'); }
   function leaveGame(){
     try{ W.gameOver = true; }catch(e){}
     ['infoModal','openModal','secretModal'].forEach(function(id){ var m = document.getElementById(id); if(m) m.style.display = 'none'; });
@@ -277,12 +295,12 @@
   }
   function finish(skipped){
     var d = st(); if(!skipped){ d.fin = 1; } sv(d);
-    show(null); var t = T; T = null; unhook(); document.body.classList.remove('mcTutOn'); leaveGame();
+    show(null); var t = T; T = null; unhook(); document.body.classList.remove('mcTutOn'); leaveGame(); setTimeout(eqBack, 300);
   }
   function askSkip(){
-    var keep = CUR;
+    var keep = CUR; if(T) T.paused = true;
     show({title:'ÖĞRETİCİYİ ATLA?', text:'Kazandığın adım ödülleri sende kalır. Kalanları istediğin zaman <b>Ayarlar → Öğretici</b>\'den öğreticiyi bitirerek alabilirsin.', mid:true, dim:true, block:true,
-      btn:[{l:'Devam et', s:1, fn:function(){ VKEY = ''; show(keep); }}, {l:'Atla', fn:function(){ finish(true); }}]});
+      btn:[{l:'Devam et', s:1, fn:function(){ if(T) T.paused = false; VKEY = ''; show(keep); }}, {l:'Atla', fn:function(){ finish(true); }}]});
   }
   function done(s){
     if(s.after) try{ s.after(); }catch(e){}
@@ -292,11 +310,13 @@
   function tick(){
     if(!T || !T.on) return;
     try{ W.timerSeconds = 120; }catch(e){}
-    try{ step(); }catch(e){ console.warn('tut tick', e); }
+    try{ classic(); }catch(e){}
+    try{ if(!T.paused) step(); else layout(); }catch(e){ console.warn('tut tick', e); }
     setTimeout(tick, 250);
   }
   function step(){
     var s = stepOf(T.n), p = me(); if(!s || !p){ finish(false); return; }
+    try{ var mm = document.getElementById('mainMenu'); if(mm && vis(mm) && !W.gameOver && (W.players || []).length >= 2){ mm.style.display = 'none'; if(typeof W.setLobbyHitLayerVisible === 'function') setLobbyHitLayerVisible(false); } }catch(e){}
     if(W.gameOver && !s.fin){ finish(true); return; }
     var base = {no:'ADIM ' + s.n + '/10', title:s.title, rw:rwText(s.n), prg:s.n, onSkip:askSkip};
     if(s.info){
@@ -307,7 +327,7 @@
     if(!T.rolled){
       if(!idle()){ show(Object.assign({}, base, {title:'', text:''})); return; }
       if(T.tg == null){ T.tg = s.prep(p); try{ renderBoard(); }catch(e){} }
-      var rb = document.getElementById('mcIsoRoll'); if(!vis(rb)) rb = byText('button,.f8R,[id*=Roll]', /ZAR AT/i);
+      var rb = null; if(gameOn()){ ['mcIsoRoll','mgRoll','rollBtn'].some(function(id){ var e = document.getElementById(id); if(vis(e)){ rb = e; return true; } return false; }); }
       show(Object.assign({}, base, {t:rb, text:s.n === 1 ? 'Hoş geldin <b>' + esc(nick()) + '</b>! Sıra sende: <b>ZAR AT</b>\'a bas.' : 'Sıra sende, <b>ZAR AT</b>.'}));
       return;
     }
@@ -339,7 +359,7 @@
     if(i >= TOUR.length){ then(); return; }
     var s = TOUR[i], el = s.f();
     if(!el){ tour(i + 1, then); return; }
-    show({t:el, title:s.t, no:'TUR ' + (i + 1) + '/' + TOUR.length, text:s.x, block:true, btn:[{l:'Atla', s:1, fn:function(){ then(); }}, {l:i === TOUR.length - 1 ? 'Bitir' : 'İleri', fn:function(){ tour(i + 1, then); }}]});
+    show({t:el, title:s.t, no:'TUR ' + (i + 1) + '/' + TOUR.length, text:s.x, block:true, lock:true, btn:[{l:'Atla', s:1, fn:function(){ then(); }}, {l:i === TOUR.length - 1 ? 'Bitir' : 'İleri', fn:function(){ tour(i + 1, then); }}]});
   }
   function welcome(){
     var d = st(); d.off = 1; sv(d);
