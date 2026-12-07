@@ -165,6 +165,8 @@
   EG.cupTotal = function(){ return cupLoad().t || 0; };
   EG.cupStats = function(){ return cupLoad(); };
   EG.cupAdd = function(game, win, draw){ var d = cupLoad(), s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } else if(draw) s.d++; try{ localStorage.setItem(cupKey(), JSON.stringify(d)); }catch(e){} return d.t; };
+  /* el bazlı oyunlar (21): kazanılan her kupa anında kaydedilir — oyundan çıkınca kaybolmaz */
+  EG.cupWin = function(game, n){ n = Math.max(0, n|0); if(!n) return; var d = cupLoad(), s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.w += n; d.t = (d.t || 0) + n; try{ localStorage.setItem(cupKey(), JSON.stringify(d)); }catch(e){} };
   /* ---------- sonuç ---------- */
   function showEnd(){ var g = G, S = g.S, o = S.over; if(!o) return; [].forEach.call(stg().querySelectorAll('.ov'), function(x){ x.remove(); });
     var win = (o.w || []).indexOf(g.me) >= 0, h = o.html || '', cupTxt = '';
@@ -945,6 +947,7 @@
         if(S.phase === 'res' && !done){ var nxt = el0 < 600 ? 600 - el0 : 850 - ((el0 - 600) % 850); EG.later(Math.max(60, Math.min(nxt + 20, (S.rvDur - el0) + 30))); }
         var dVis = S.dh.slice(0, Math.max(2, nVis)), dv = val(hid ? [S.dh[0]] : dVis).t, newIdx = el0 >= 600 ? 1 + Math.floor((el0 - 600) / 850) : -1, newFresh = el0 >= 600 && ((el0 - 600) % 850) < 450;
         var showRes = S.phase !== 'res' || done, wnShow = showRes ? S.wn : (S.wnPrev || S.wn);
+        try{ var G0 = EG.G(); if(G0 && showRes && S.wn){ var cw = S.wn[me] || 0; if(G0.bjS == null) G0.bjS = S.rn <= 1 ? 0 : cw; if(cw < G0.bjS) G0.bjS = cw; if(cw > G0.bjS){ EG.cupWin('bj', cw - G0.bjS); G0.bjS = cw; } } }catch(e){}
         var h = '<div class="felt oval red" style="left:30px;top:8px;width:800px;height:250px"></div>';
         h += '<div style="position:absolute;left:430px;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px"><div class="egPl" style="position:relative"><div class="av"><span>🎩</span></div><div class="nm"><b>KASA</b><small>17\'de durur</small></div></div><div style="display:flex;gap:4px">' + dVis.map(function(x, j){ if(!vD(j)) return ''; return j === 1 && hid ? EG.back('sm' + (fD(j) ? ' dIn' : '')) : EG.card(x, 'sm' + ((j === newIdx && newFresh) || fD(j) ? ' dIn' : '')); }).join('') + '</div><div class="cnt" style="position:static;font-size:14px' + (!hid && dv > 21 ? ';background:#b91c1c' : '') + '">' + (dealing ? (vD(0) ? (vD(1) ? dv + ' + ?' : (val([S.dh[0]]).t)) : '') : (hid ? dv + ' + ?' : dv)) + '</div></div>';
         h += '<div style="position:absolute;left:430px;top:96px;transform:translateX(-50%);white-space:nowrap;font:900 11px Arial;color:#ffd36b;opacity:.7;letter-spacing:1px">BLACKJACK KAZANIR · DOUBLE KUPAYI İKİYE KATLAR</div>';

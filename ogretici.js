@@ -144,6 +144,7 @@
   function ahead(fromPos, test, mn, mx){ var b = W.board || []; for(var d = mn; d <= mx; d++){ var i = (fromPos + d) % b.length; if(test(b[i], i)) return i; } for(var d2 = 1; d2 < b.length; d2++){ var j = (fromPos + d2) % b.length; if(test(b[j], j)) return j; } return -1; }
   function freeCity(t){ return isCity(t) && !ownerOf(t) && (T.used.indexOf(t) < 0); }
   function split(d){ var a = Math.floor((d - 1) / 2), b = d - a; if(a < 1){ a = 1; b = d - 1; } if(b > 6){ b = 6; a = d - 6; } if(a === b){ a--; b++; } return [a, b]; }
+  function wtIdx(){ var b = W.board || []; for(var i = 0; i < b.length; i++) if(/^(DÜNYA|ŞEHİR) TURU$/.test(b[i])) return i; return -1; }
   function setBots(v){ (W.players || []).forEach(function(p, i){ if(i > 0) p.money = v; }); }
 
   var STEPS = [
@@ -181,17 +182,32 @@
           return {t:cd || ok, text:'Paran yetmiyor ama mülklerin var! Eksiği kapatacak mülke dokun. <b>2× bölgedeki</b> şehirleri satma, bölge bozulur.'}; }
         return bpView('Bu şehrin <b>ARSA</b>\'sına dokun. Bakiyen yetmeyecek; nasıl alacağını göstereceğim.', function(by){ return /SATARAK/i.test(by.innerText || '') ? 'Paran yetmiyor! <b>MÜLK SATARAK AL</b>\'a bas; bir mülkünü satıp aradaki farkı kapatırsın.' : 'Şimdi satın al.'; }, 0); } },
     { n:8, title:'BORÇ İÇİN MÜLK SAT', roll:true,
-      prep:function(p){ var tg = ahead(p.pos, function(t){ return freeCity(t); }, 3, 10); var c = W.board[tg]; W.players[1].properties[c] = 7; T.used.push(c); p.money = 20000; return tg; },
+      prep:function(p){
+        /* 9. adımda Dünya Turu köşesine doğal zarla (3–11) varılabilecek boş şehri seç → piyon kaymaz */
+        var wt = wtIdx(), tg = -1;
+        if(wt >= 0){ var best = 99; for(var d = 3; d <= 11; d++){ var i = (p.pos + d) % L(), t = W.board[i], k = dist(i, wt); if(freeCity(t) && k >= 3 && k <= 11 && Math.abs(k - 5) < best){ best = Math.abs(k - 5); tg = i; } } }
+        if(tg < 0) tg = ahead(p.pos, function(t){ return freeCity(t); }, 3, 10);
+        var c = W.board[tg], bot = W.players[1]; bot.properties[c] = 7; T.used.push(c);
+        /* borç: tek bir satılabilir (2× bölge dışı) mülk borcu kesin kapatsın */
+        var rent = 0; try{ rent = calculateRent(c, 7, bot); }catch(e){ rent = Math.floor(cities[c].price * 0.3); }
+        var V = 0; Object.keys(p.properties || {}).forEach(function(k){ if(!cities[k]) return; var rg = regOf(k); if(rg && regs()[rg].every(function(x){ return p.properties[x] !== undefined; })) return; var v = 0; try{ v = propertySaleValue(k, p.properties[k]); }catch(e){} if(v > V) V = v; });
+        p.money = Math.max(0, rent - Math.floor(V * 0.6)); if(p.money >= rent) p.money = Math.max(0, rent - 1);
+        T.wt = wt; return tg; },
       view:function(){ var sale = $('#mcSale');
         if(sale && vis(sale) && sale.classList.contains('show')){ var ok = $('#mcSaOk', sale); if(ok && !ok.disabled) return {t:ok, text:'Borç kapandı! <b>SAT VE ÖDE</b>.'};
           var cd = saleCard(sale);
           return {t:cd || ok, text:'Kirayı ödeyecek paran yok! Borcu kapatmak için mülk sat: üstteki çubuk dolunca borç kapanır. Normal maçta süre biterse sistem en ucuzdan kendisi satar.'}; }
         var im = $('#infoModal'); if(vis(im)){ var b = byText('button', /PAS GE|Devam/i, im) || $$('button', im).filter(vis).pop(); return {t:b, text:'Borcunu mülk satarak ödedin. Şimdi <b>PAS GEÇ</b>.'}; } return null; } },
-    { n:9, title:'ŞANS KARTI · GENEL MÜZAYEDE', roll:true, need:true,
-      prep:function(p){ var tg = ahead(p.pos, function(t){ return t === 'ŞANS'; }, 2, 11); var ac = pickAuc(); W.__mcAucPre = {city:ac, mask:LB, ownerId:null, type:'free'}; W.__MC_FORCE_CARD = 'allAuction'; setBots(Math.floor(cities[ac].land * 0.9)); if(p.money < 1500000) p.money = 1500000; return tg; },
+    { n:9, title:'SEYAHAT → ŞANS', roll:true, need:true,
+      prep:function(p){ var wt = T.wt != null && T.wt >= 0 ? T.wt : wtIdx(); var tg = wt >= 0 ? wt : ahead(p.pos, function(t){ return t === 'ŞANS'; }, 2, 11);
+        T.ch9 = ahead(tg, function(t){ return t === 'ŞANS'; }, 1, L() - 1);
+        var ac = pickAuc(); W.__mcAucPre = {city:ac, mask:LB, ownerId:null, type:'free'}; W.__MC_FORCE_CARD = 'allAuction'; setBots(Math.floor(cities[ac].land * 0.9)); if(p.money < 1500000) p.money = 1500000; return tg; },
       view:function(){ var m = $('#openModal'); if(vis(m)){ T.c9 = 1; T.seen = 1; var b = $$('button', m).filter(function(x){ return vis(x) && /ARTIR|TEKL|VER/i.test(x.innerText || ''); })[0];
           return {t:b, text:'<b>Genel müzayede:</b> herkes <b>tek bir gizli teklif</b> verir, en yüksek teklif kazanır. Eşitlik olursa tur tekrarlanır. Sonunda bütün teklifler açıklanır.', block:false}; }
-        var im = $('#infoModal'); if(vis(im)){ var b2 = $$('button', im).filter(vis)[0]; return {t:b2, text:!T.c9 ? 'Şans kartı çektin! Kartlar para, ceza, ışınlanma ya da müzayede getirebilir. Bu kart: <b>Tüm oyuncularla müzayede</b> → <b>DEVAM ET</b>.' : 'Genel müzayede bitti! Herkesin teklifini burada görürsün.'}; }
+        var ask = $('#mcWtAsk'); if(ask && ask.classList.contains('show')){ var y = $('.yes', ask); return {t:y, text:'<b>EVET, GİT</b>\'e bas, piyonun ŞANS karesine uçsun.'}; }
+        if(W.monocityWorldTourPickActive && monocityWorldTourPickActive()){ T.wtOn = 1; var cell = $$('#board > .cell')[T.ch9];
+          return {t:cell, text:'<b>SEYAHAT</b> köşesine geldin! Buradan tahtadaki <b>istediğin kareye</b> uçabilirsin: boş bir şehre, kendi şehrine ya da şansını denemek için ŞANS\'a. Şimdi işaretli <b>ŞANS</b> karesine dokun.'}; }
+        var im = $('#infoModal'); if(vis(im)){ var b2 = $$('button', im).filter(vis)[0]; return {t:b2, text:!T.c9 ? 'Şans kartı çektin! Kartlar para, ceza, ışınlanma ya da müzayede getirebilir. Bu kart: <b>Tüm oyuncularla müzayede</b>, birazdan başlıyor!' : 'Genel müzayede bitti! Herkesin teklifini burada görürsün.'}; }
         return null; },
       after:function(){ setBots(3000000); } },
     { n:10, title:'HAZIRSIN!', info:true, fin:true,
@@ -250,6 +266,7 @@
     if(['infoModal','openModal','secretModal'].some(function(id){ return vis(document.getElementById(id)); })) return true;
     var bp = $('#mkBP'); if(bp && bp.classList.contains('show') && vis(bp)) return true;
     var sl = $('#mcSale'); if(sl && sl.classList.contains('show') && vis(sl)) return true;
+    try{ if(W.monocityWorldTourPickActive && monocityWorldTourPickActive()) return true; var wa = $('#mcWtAsk'); if(wa && wa.classList.contains('show')) return true; }catch(e){}
     return !!$$('body *').filter(function(e){ return /BAŞLIYOR/.test(e.textContent || '') && e.children.length < 3 && vis(e); }).length && false;
   }
   function stepOf(n){ for(var i = 0; i < STEPS.length; i++) if(STEPS[i].n === n) return STEPS[i]; return null; }
@@ -392,6 +409,7 @@
     ['🔨 Açık artırma', 'AÇIK ARTIRMA karesinde bankadaki boş bir şehir satışa çıkar. Herkes aynı anda teklif verir, her tur sonunda teklifler görünür. 3 turun sonunda en yüksek teklif kazanır; 3. turda eşitlik olursa 1 ek tur oynanır, yine eşitse şehir satılmaz. PAS diyen artırmadan çıkar.'],
     ['🏦 Özel müzayede', 'MÜZAYEDE karesine gelen oyuncu bankayla bire bir teklifleşir. Bankanın gizli bir kabul fiyatı vardır; teklifin bu fiyatı geçerse şehir senin olur.'],
     ['👥 Genel müzayede', 'Tüm oyuncular aynı anda tek bir gizli teklif verir, en yüksek teklif kazanır. Sonunda bütün teklifler açıklanır.'],
+    ['✈️ Seyahat', 'SEYAHAT köşesine gelince tahtadaki istediğin kareye uçarsın: boş bir şehre, kendi şehrine ya da ŞANS\'a. Başlangıçtan geçersen başlangıç ödülünü de alırsın.'],
     ['❓ Şans kartları', 'ŞANS karesinde kart çekersin: para kazanma/kaybetme, ışınlanma, hapis, müzayede, mülk koruma gibi sürprizler.'],
     ['🚔 Hapishane · Park · Vergi', 'Hapishane ve park cezası seni bekletir (park cezasında parayla beklemeden çıkabilirsin). Vergi karesi bakiyenin bir kısmını alır.'],
     ['🏷️ Mülk satma ve iflas', 'Paran yetmeyince mülklerini satarak borcunu ödeyebilir ya da bir şehri "MÜLK SATARAK AL" ile alabilirsin. Borcunu hiçbir şekilde ödeyemezsen iflas edersin.']
