@@ -2070,7 +2070,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261207-2230';
+window.MONOCITY_VER = '20261209-2140';
 window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
 
 (function(){
@@ -19333,8 +19333,8 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
     var P = VC.party; return (P && Date.now() - P.t < 3*3600*1000) ? (P.u || []) : []; }
   function hasTeam(){ var u = me(); return party().filter(function(x){ return x !== u; }).length > 0; }
   function isTeam(uid){ return party().indexOf(uid) >= 0; }
-  function canHear(uid){ if(VC.sp === 0 || MU.v[uid]) return false; return VC.sp === 1 || isTeam(uid); }
-  function canTalk(uid){ if(!VC.mic || VC.sp === 0 || MU.v[uid]) return false; return VC.mc === 1 || isTeam(uid); }
+  function canHear(uid){ if(VC.sp === 0 || MU.v[uid] || (window.__egMuteV && window.__egMuteV(uid))) return false; return VC.sp === 1 || isTeam(uid); }
+  function canTalk(uid){ if(!VC.mic || VC.sp === 0 || MU.v[uid] || (window.__egMuteV && window.__egMuteV(uid))) return false; return VC.mc === 1 || isTeam(uid); }
   var ICE = {iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
   function chanId(){ try{ var st = MONOCITY_LOBBY_API.state(); return st && st.code ? String(st.code) : null; }catch(e){ return null; } }
   function vref(p){ return DB().ref('voice/'+VC.chan+(p ? '/'+p : '')); }
@@ -19397,7 +19397,7 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}).then(function(s){ VC.stream = s; VC.mic = true; apply(); toast(VC.sp === 2 ? '🎤 Takımına konuşuyorsun' : '🎤 Herkese konuşuyorsun'); }).catch(function(){ toast('🎤 Mikrofon izni verilmedi'); }); }
   function micOn(){ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('🎤 Bu cihazda mikrofon kullanılamıyor'); return; }
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}).then(function(s){ VC.stream = s; window.__mcMicStream = s; VC.mic = true; apply(); toast(VC.mc === 2 ? '🎤 Takımına konuşuyorsun' : '🎤 Herkese konuşuyorsun'); }).catch(function(){ toast('🎤 Mikrofon izni verilmedi'); }); }
-  window.monocityVoice = {state:function(){ return {sp:VC.sp, mic:VC.mic, chan:VC.chan, peers:Object.keys(VC.peers)}; }, sp:spNext, set:spSet, mic:micToggle, micSet:micSet, _p:function(){ return VC.peers; }};
+  window.monocityVoice = {apply:function(){ try{ VC.apply(); }catch(e){} }, state:function(){ return {sp:VC.sp, mic:VC.mic, chan:VC.chan, peers:Object.keys(VC.peers)}; }, sp:spNext, set:spSet, mic:micToggle, micSet:micSet, _p:function(){ return VC.peers; }};
   var ICO = {0:'🔇', 1:'🔊', 2:'🔊'}, LBL = {0:'Kapalı', 1:'Genel', 2:'Takım'};
   function paintBtns(){ var sb = '<span class="t79S">'+ICO[VC.sp]+(VC.sp === 2 ? '<em>👥</em>' : '')+'</span>';
     var a = document.getElementById('mcIsoLisB'); if(a){ var h = sb+'<span>'+LBL[VC.sp]+'</span>'; if(a.__h !== h){ a.__h = h; a.innerHTML = h; } a.onclick = function(e){ e.stopPropagation(); menu('sp', a); }; }
@@ -21286,7 +21286,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261207-2230"></script><script src="ogretici.js?v=20261207-1430"></script>
+<script src="oyunlar.js?v=20261209-2140"></script><script src="ogretici.js?v=20261207-1430"></script>
 
 <script id="monocity-nbox-js">
 (function(){
