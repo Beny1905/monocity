@@ -2070,7 +2070,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261210-1920';
+window.MONOCITY_VER = '20261210-2130';
 window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
 
 (function(){
@@ -19326,7 +19326,7 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
 
   /* =============================== 3) SESLİ SOHBET =============================== */
   /* hoparlör: 0 kapalı · 1 genel · 2 takım ; mikrofon: açık/kapalı. Takım = lobiye birlikte girdiğin kişiler */
-  var VC = {sp:0, mc:1, mic:false, chan:null, peers:{}, stream:null, refs:[], party:lsJ('mc_party', null)};
+  var VC = {sp:0, lsp:0, mc:1, mic:false, chan:null, peers:{}, stream:null, refs:[], party:lsJ('mc_party', null)};
   function party(){ var st = null; try{ st = MONOCITY_LOBBY_API.state(); }catch(e){}
     if(st && st.code && !st.entered){ var L = [st.hostUid].concat((st.guests || []).map(function(g){ return g.uid; })).filter(Boolean);
       try{ var C = window.monocityLobbyCfg ? monocityLobbyCfg() : null; if(C && C.mod === 'ozel'){ if(C.tur === '2v2' && window.monocityLobbyTeams){ var T = monocityLobbyTeams(), u0 = me(); L = (T.red.indexOf(u0) >= 0) ? T.red : ((T.blue.indexOf(u0) >= 0) ? T.blue : []); } else L = []; } }catch(e){} VC.party = {u:L, t:Date.now()}; lsS('mc_party', VC.party); return L; }
@@ -19336,9 +19336,9 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
   function canHear(uid){ if(VC.sp === 0 || MU.v[uid] || (window.__egMuteV && window.__egMuteV(uid))) return false; return VC.sp === 1 || isTeam(uid); }
   function canTalk(uid){ if(!VC.mic || VC.sp === 0 || MU.v[uid] || (window.__egMuteV && window.__egMuteV(uid))) return false; return VC.mc === 1 || isTeam(uid); }
   var ICE = {iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-  function chanId(){ try{ var st = MONOCITY_LOBBY_API.state(); return st && st.code ? String(st.code) : null; }catch(e){ return null; } }
+  function chanId(){ try{ var st = MONOCITY_LOBBY_API.state(); if(st && st.code) return String(st.code); }catch(e){} try{ var f = window.__mcVoiceChan, c = typeof f === 'function' ? f() : null; if(c) return String(c); }catch(e){} return null; }
   function vref(p){ return DB().ref('voice/'+VC.chan+(p ? '/'+p : '')); }
-  function leave(){ var u = me(); VC.refs.forEach(function(f){ try{ f(); }catch(e){} }); VC.refs = []; Object.keys(VC.peers).forEach(function(k){ try{ VC.peers[k].pc.close(); }catch(e){} try{ VC.peers[k].au.remove(); }catch(e){} }); VC.peers = {};
+  function leave(){ var u = me(); VC.refs.forEach(function(f){ try{ f(); }catch(e){} }); VC.refs = []; Object.keys(VC.peers).forEach(function(k){ try{ VC.peers[k].pc.close(); }catch(e){} try{ VC.peers[k].au.remove(); }catch(e){} }); VC.peers = {}; VC.who = {};
     if(VC.chan && DB() && u){ try{ vref('p/'+u).remove(); vref('s/'+u).remove(); }catch(e){} } VC.chan = null; }
   function stopMic(){ if(VC.stream){ VC.stream.getTracks().forEach(function(t){ t.stop(); }); VC.stream = null; } window.__mcMicStream = null; }
   function peer(uid, mk){ var P = VC.peers[uid]; if(P) return P; var pc = new RTCPeerConnection(ICE), au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); au.style.display = 'none'; document.body.appendChild(au);
@@ -19354,17 +19354,26 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
     else if(m.a){ pc.setRemoteDescription(JSON.parse(m.a)).catch(function(){}); }
     else if(m.c){ pc.addIceCandidate(JSON.parse(m.c)).catch(function(){}); } }
   function join(ch){ var u = me(), db = DB(); if(!u || !db) return; leave(); VC.chan = ch;
-    var pr = vref('p/'+u); pr.set({t:Date.now()}); try{ pr.onDisconnect().remove(); vref('s/'+u).onDisconnect().remove(); }catch(e){}
+    var pr = vref('p/'+u); VC.who = {}; VC.pm = VC.mic ? 1 : 0; pr.set({t:Date.now(), mic:VC.pm}); try{ pr.onDisconnect().remove(); vref('s/'+u).onDisconnect().remove(); }catch(e){}
     var sr = vref('s/'+u), cb = sr.on('child_added', onSig); VC.refs.push(function(){ sr.off('child_added', cb); });
-    var pl = vref('p'), add = pl.on('child_added', function(s){ var k = s.key; if(k === u || VC.peers[k]) return; if(u < k) call(k); else peer(k); }),
-      rem = pl.on('child_removed', function(s){ var P = VC.peers[s.key]; if(P){ try{ P.pc.close(); }catch(e){} try{ P.au.remove(); }catch(e){} delete VC.peers[s.key]; } });
-    VC.refs.push(function(){ pl.off('child_added', add); pl.off('child_removed', rem); }); }
+    var pl = vref('p'), add = pl.on('child_added', function(s){ var k = s.key; VC.who[k] = s.val() || {}; if(k === u || VC.peers[k]) return; if(u < k) call(k); else peer(k); }),
+      chg = pl.on('child_changed', function(s){ VC.who[s.key] = s.val() || {}; }), rem = pl.on('child_removed', function(s){ delete VC.who[s.key]; var P = VC.peers[s.key]; if(P){ try{ P.pc.close(); }catch(e){} try{ P.au.remove(); }catch(e){} delete VC.peers[s.key]; } });
+    VC.refs.push(function(){ pl.off('child_added', add); pl.off('child_changed', chg); pl.off('child_removed', rem); }); }
   function attach(uid){ var P = VC.peers[uid]; if(!P || !P.tr) return; var t = (VC.stream && canTalk(uid)) ? VC.stream.getAudioTracks()[0] : null; try{ if(P.tr.sender.track !== t) P.tr.sender.replaceTrack(t); }catch(e){} }
   function apply(){ Object.keys(VC.peers).forEach(function(uid){ var P = VC.peers[uid]; P.au.muted = !canHear(uid); if(!P.au.muted){ try{ P.au.play(); }catch(e){} } attach(uid); }); paintBtns(); }
   VC.apply = apply;
   function ensure(){ var want = VC.sp > 0 && !!me() && !!DB() && typeof RTCPeerConnection === 'function', ch = want ? chanId() : null;
     if(!ch){ if(VC.chan) leave(); return; } if(VC.chan !== ch) join(ch); }
-  setInterval(function(){ party(); ensure(); if((VC.sp === 2 || (VC.mic && VC.mc === 2)) && !hasTeam()){ if(VC.sp === 2) VC.sp = 1; VC.mc = 1; toast('👥 Takım yok, ses Genel\'e geçti'); apply(); } paintBtns(); }, 1500);
+  /* MONOCITY tahtası: oyuncu kartında kulaklık / mikrofon rozeti */
+  var VHI = '<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="#fff"/><rect x="16" y="13" width="5" height="7" rx="2" fill="#fff"/></svg>', VMI = '<svg viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  (function(){ var st = document.createElement('style'); st.textContent = '.mgPlayer .pcAv>.mcVs{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}.mgPlayer .pcAv>.mcVs svg{width:12px;height:12px}.mgPlayer .pcAv>.mcVs.m{background:#0284c7;animation:mcVsP 1.6s ease-in-out infinite}@keyframes mcVsP{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.7)}50%{box-shadow:0 0 0 4px rgba(56,189,248,0)}}'; document.head.appendChild(st); })();
+  function mgBadges(){ var ps = window.players || [], u0 = me(), on = !!VC.chan, who = VC.who || {}; if(!ps.length) return;
+    [].forEach.call(document.querySelectorAll('.mgPlayer[data-player]'), function(bx){ var i = +bx.getAttribute('data-player'), p = ps[i], av = bx.querySelector('.pcAv'); if(!av) return; var ic = av.querySelector(':scope > .mcVs'), st = 0;
+      if(p && on){ var u = p.uid || p.coopUid; if(u && u === u0) st = VC.sp > 0 ? (VC.mic ? 2 : 1) : 0; else if(u && who[u]) st = who[u].mic ? 2 : 1; }
+      if(!st){ if(ic) ic.remove(); return; } if(ic && ic.getAttribute('data-k') === String(st)) return;
+      if(!ic){ ic = document.createElement('i'); ic.className = 'mcVs'; if(getComputedStyle(av).position === 'static') av.style.position = 'relative'; av.appendChild(ic); } ic.setAttribute('data-k', String(st)); ic.className = 'mcVs' + (st === 2 ? ' m' : ''); ic.title = st === 2 ? 'Dinliyor + mikrofon açık' : 'Hoparlörü açık, dinliyor'; ic.innerHTML = st === 2 ? VMI : VHI; }); }
+  setInterval(function(){ try{ mgBadges(); }catch(e){} }, 1000);
+  setInterval(function(){ party(); ensure(); try{ var mm = VC.mic ? 1 : 0; if(VC.chan && me() && VC.pm !== mm){ VC.pm = mm; vref('p/'+me()).update({mic:mm}); } if(VC.lsp !== VC.sp){ VC.lsp = VC.sp; localStorage.setItem('mc_vsp_last', String(VC.sp)); } }catch(e){} if((VC.sp === 2 || (VC.mic && VC.mc === 2)) && !hasTeam()){ if(VC.sp === 2) VC.sp = 1; VC.mc = 1; toast('👥 Takım yok, ses Genel\'e geçti'); apply(); } paintBtns(); }, 1500);
   function spNext(){ var n = VC.sp === 0 ? 1 : (VC.sp === 1 ? (hasTeam() ? 2 : 0) : 0); VC.sp = n; if(n === 0){ VC.mic = false; stopMic(); }
     toast(n === 0 ? '🔇 Sesli sohbet kapalı' : (n === 1 ? '🔊 Genel: herkesi duyarsın' : '👥 Takım: sadece lobideki arkadaşlarını duyarsın')); ensure(); apply(); }
   function spSet(n){ if(n === 2 && !hasTeam()){ toast('👥 Takım için lobiye arkadaşınla birlikte gir'); return; } VC.sp = n; if(n === 0){ VC.mic = false; stopMic(); }
@@ -19397,7 +19406,7 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}).then(function(s){ VC.stream = s; VC.mic = true; apply(); toast(VC.sp === 2 ? '🎤 Takımına konuşuyorsun' : '🎤 Herkese konuşuyorsun'); }).catch(function(){ toast('🎤 Mikrofon izni verilmedi'); }); }
   function micOn(){ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('🎤 Bu cihazda mikrofon kullanılamıyor'); return; }
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}).then(function(s){ VC.stream = s; window.__mcMicStream = s; VC.mic = true; apply(); toast(VC.mc === 2 ? '🎤 Takımına konuşuyorsun' : '🎤 Herkese konuşuyorsun'); }).catch(function(){ toast('🎤 Mikrofon izni verilmedi'); }); }
-  window.monocityVoice = {apply:function(){ try{ VC.apply(); }catch(e){} }, state:function(){ return {sp:VC.sp, mic:VC.mic, chan:VC.chan, peers:Object.keys(VC.peers)}; }, sp:spNext, set:spSet, mic:micToggle, micSet:micSet, _p:function(){ return VC.peers; }};
+  window.monocityVoice = {apply:function(){ try{ VC.apply(); }catch(e){} }, state:function(){ return {sp:VC.sp, mic:VC.mic, chan:VC.chan, peers:Object.keys(VC.peers), who:VC.who || {}}; }, sp:spNext, set:spSet, mic:micToggle, micSet:micSet, _p:function(){ return VC.peers; }};
   var ICO = {0:'🔇', 1:'🔊', 2:'🔊'}, LBL = {0:'Kapalı', 1:'Genel', 2:'Takım'};
   function paintBtns(){ var sb = '<span class="t79S">'+ICO[VC.sp]+(VC.sp === 2 ? '<em>👥</em>' : '')+'</span>';
     var a = document.getElementById('mcIsoLisB'); if(a){ var h = sb+'<span>'+LBL[VC.sp]+'</span>'; if(a.__h !== h){ a.__h = h; a.innerHTML = h; } a.classList.toggle('mcSpOff', VC.sp === 0); a.onclick = function(e){ e.stopPropagation(); menu('sp', a); }; }
@@ -21286,7 +21295,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261210-1920"></script><script src="ogretici.js?v=20261207-1430"></script>
+<script src="oyunlar.js?v=20261210-2130"></script><script src="ogretici.js?v=20261207-1430"></script>
 
 <script id="monocity-nbox-js">
 (function(){
@@ -24462,6 +24471,7 @@ mportant;}
   // dahil) child_added ile TÜM mesajları dinler — böylece mesaj sırası ve
   // içeriği her cihazda birebir aynı olur.
   var coopChatListenerAttached = false;
+  window.__mcCoopChat = function(){ coopAttachChatListener(); };
   function coopAttachChatListener(){
     if(coopChatListenerAttached || !db || !coop.code) return;
     coopChatListenerAttached = true;
