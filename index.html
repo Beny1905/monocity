@@ -2070,7 +2070,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261210-1915';
+window.MONOCITY_VER = '20261210-1920';
 window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
 
 (function(){
@@ -21286,7 +21286,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261210-1915"></script><script src="ogretici.js?v=20261207-1430"></script>
+<script src="oyunlar.js?v=20261210-1920"></script><script src="ogretici.js?v=20261207-1430"></script>
 
 <script id="monocity-nbox-js">
 (function(){
@@ -33879,9 +33879,9 @@ body.mcMatchOn #mcGameOver{display:none!important}
     return true;
   }
   /* host: koltuğu bota devret */
-  var dropped = {}, seen = {}, actCode = null;
+  var dropped = {}, seen = {}, actCode = null, dropAt = {}, leftS = {};
   function dropSeat(s, why){
-    if(dropped[s] || !players[s]) return; dropped[s] = true;
+    if(dropped[s] || !players[s]) return; dropped[s] = true; dropAt[s] = Date.now(); if(why === 'oyundan ayrıldı') leftS[s] = 1;
     players[s].autoBot = true;
     try{ log('🔌 '+players[s].name+' '+why+' — yerine bot oynuyor.'); }catch(e){}
   }
@@ -33900,6 +33900,11 @@ body.mcMatchOn #mcGameOver{display:none!important}
         renderBoard();
       }
     });
+    /* kopan oyuncu geri bağlandı (kalp atışı yeniden geliyor): bot durur, koltuk tekrar ona */
+    Object.keys(dropped).forEach(function(k){ var s = +k, p = players[s]; if(!dropped[s] || leftS[s] || !p || p.bankrupt) return;
+      if(seen[s] && dropAt[s] && seen[s] > dropAt[s] + 1500 && now - seen[s] < 9000 && currentPlayer !== s){
+        dropped[s] = false; p.autoBot = false; p.remote = true; if(rs.indexOf(s) < 0) rs.push(s); seen[s] = now;
+        try{ log('🔌 '+p.name+' geri döndü — koltuğuna tekrar oturdu.'); }catch(e){} try{ renderBoard(); }catch(e){} } });
     pendingActs = pendingActs.filter(function(a){ return !doAct(a); });
   }
   var pendingActs = [];
@@ -33907,12 +33912,12 @@ body.mcMatchOn #mcGameOver{display:none!important}
     if(!a || typeof a.seat !== 'number' || !players[a.seat]) return true;
     if(a.t === 'bankrupt') return bankruptSeat(a.seat, 'kendi isteğiyle') || players[a.seat].bankrupt;
     if(a.t === 'sell'){ try{ applySaleAnswer(players[a.seat], {sell:a.list || []}); renderBoard(); }catch(e){} return true; }
-    if(a.t === 'leave'){ dropSeat(a.seat, 'oyundan ayrıldı'); return true; }
+    if(a.t === 'leave'){ leftS[a.seat] = 1; dropSeat(a.seat, 'oyundan ayrıldı'); return true; }
     return true;
   }
   function watchActs(){
     var c = co(); var code = (c.code && c.role === 'host') ? c.code : null;
-    if(code === actCode || !db) return; actCode = code; dropped = {}; seen = {}; if(!code) return;
+    if(code === actCode || !db) return; actCode = code; dropped = {}; seen = {}; dropAt = {}; leftS = {}; if(!code) return;
     db.ref('rooms/'+code+'/mcAlive').on('value', function(sn){ if(!isHost()) return; var v = (sn && sn.val()) || {}; Object.keys(v).forEach(function(k){ var s = rsm(+k); if(v[k] !== seen['v'+s]){ seen['v'+s] = v[k]; seen[s] = Date.now(); } }); });
     db.ref('rooms/'+code+'/mcAct').on('child_added', function(sn){ if(!isHost()) return; var a = sn && sn.val(); try{ sn.ref.remove(); }catch(e){} if(a && typeof a.seat === 'number') a.seat = rsm(a.seat); if(a && !doAct(a)) pendingActs.push(a); });
   }
