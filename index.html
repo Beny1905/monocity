@@ -2070,7 +2070,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261209-2140';
+window.MONOCITY_VER = '20261210-1915';
 window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
 
 (function(){
@@ -19400,9 +19400,9 @@ html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.mkBn>.f9Pl.p-def{height:auto!impor
   window.monocityVoice = {apply:function(){ try{ VC.apply(); }catch(e){} }, state:function(){ return {sp:VC.sp, mic:VC.mic, chan:VC.chan, peers:Object.keys(VC.peers)}; }, sp:spNext, set:spSet, mic:micToggle, micSet:micSet, _p:function(){ return VC.peers; }};
   var ICO = {0:'🔇', 1:'🔊', 2:'🔊'}, LBL = {0:'Kapalı', 1:'Genel', 2:'Takım'};
   function paintBtns(){ var sb = '<span class="t79S">'+ICO[VC.sp]+(VC.sp === 2 ? '<em>👥</em>' : '')+'</span>';
-    var a = document.getElementById('mcIsoLisB'); if(a){ var h = sb+'<span>'+LBL[VC.sp]+'</span>'; if(a.__h !== h){ a.__h = h; a.innerHTML = h; } a.onclick = function(e){ e.stopPropagation(); menu('sp', a); }; }
+    var a = document.getElementById('mcIsoLisB'); if(a){ var h = sb+'<span>'+LBL[VC.sp]+'</span>'; if(a.__h !== h){ a.__h = h; a.innerHTML = h; } a.classList.toggle('mcSpOff', VC.sp === 0); a.onclick = function(e){ e.stopPropagation(); menu('sp', a); }; }
     var m = document.getElementById('mcIsoMicB'); if(m){ var mh = '<span class="t79S">🎤'+(VC.mic && VC.mc === 2 ? '<em>👥</em>' : '')+'</span><span>'+(VC.mic ? (VC.mc === 2 ? 'Takım' : 'Genel') : 'Mikrofon')+'</span>'; if(m.__h !== mh){ m.__h = mh; m.innerHTML = mh; } m.classList.toggle('x', !VC.mic); m.classList.toggle('t79On', VC.mic); m.onclick = function(e){ e.stopPropagation(); if(VC.sp === 0){ toast('🔊 Sesli sohbeti açmak için hoparlör simgesine dokun'); return; } menu('mic', m); }; }
-    document.querySelectorAll('#mcLobby2 .f46Aud button[data-a="lis"]').forEach(function(b){ if(b.__h !== sb){ b.__h = sb; b.innerHTML = sb; } b.title = LBL[VC.sp]; });
+    document.querySelectorAll('#mcLobby2 .f46Aud button[data-a="lis"]').forEach(function(b){ if(b.__h !== sb){ b.__h = sb; b.innerHTML = sb; } b.title = LBL[VC.sp]; b.classList.toggle('mcSpOff', VC.sp === 0); });
     document.querySelectorAll('#mcLobby2 .f46Aud button[data-a="mic"]').forEach(function(b){ var mh2 = '<span class="t79S">🎤'+(VC.mic && VC.mc === 2 ? '<em>👥</em>' : '')+'</span>'; if(b.__h !== mh2){ b.__h = mh2; b.innerHTML = mh2; } b.classList.toggle('t79Off', !VC.mic); b.classList.toggle('t79On', VC.mic); }); }
   document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('#mcLobby2 .f46Aud button[data-a]') : null; if(!b) return; e.stopPropagation(); e.preventDefault(); if(b.getAttribute('data-a') === 'lis') menu('sp', b); else if(VC.sp === 0) toast('🔊 Sesli sohbeti açmak için hoparlör simgesine dokun'); else menu('mic', b); }, true);
   window.addEventListener('beforeunload', function(){ leave(); stopMic(); });
@@ -21286,7 +21286,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261209-2140"></script><script src="ogretici.js?v=20261207-1430"></script>
+<script src="oyunlar.js?v=20261210-1915"></script><script src="ogretici.js?v=20261207-1430"></script>
 
 <script id="monocity-nbox-js">
 (function(){
@@ -41996,7 +41996,7 @@ body.f8MenuOn #v20HitLayer.v20HitLayer.lobbyHidden *{pointer-events:none!importa
     ['secat','🔥 VOLKANİK PATLAMA'], ['atf','ÜCRETSİZ ÖDÜL YOLU'], ['at:yol','VOLKAN PASS'], ['td:at','TEDARİK'],
     ['secxm','🎄 YILBAŞI'], ['xmf','ÜCRETSİZ ÖDÜL YOLU'], ['xm:pass','YILBAŞI PASS'], ['td:xm','TEDARİK'], ['sechw','🎃 HALLOWEEN'], ['hwf','ÜCRETSİZ ÖDÜL YOLU'], ['hw:pass','BALKABAĞI PASS'], ['td:hw','TEDARİK'],   /* T25: Ateş ile aynı sistem */
     ['seclv','💗 LOVE'], ['lv:team','AŞK TAKIMI'], ['lv:pass','LOVE PASS'], ['td:lv','TEDARİK'],
-    ['secms','🏺 FİRAVUN'], ['ms:draw','FİRAVUN ÇEKİLİŞİ'], ['ms:pass','FİRAVUN PASS'], ['td:ms','TEDARİK'],
+    ['secms','🏺 FİRAVUN'], ['ms:pass','FİRAVUN PASS'], ['td:ms','TEDARİK'],   /* Firavun Çekilişi buradan kalktı: Çekiliş Merkezi + Fırsat afişinden açılır */
     ['sec','🧊 RUBİK KÜP'], ['rb:kup','KÜP GÖREVLERİ'],
     ['sec','🎁 ÜCRETSİZ ÖDÜLLER']
   ].concat(FREE.filter(function(f){ return f.ev !== 'at' && f.ev !== 'hw'; }).map(function(f){ return ['free:'+f.id, f.t]; }));
