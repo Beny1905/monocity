@@ -248,7 +248,7 @@
   var CH = {open:false, tab:'m', un:0, last:0, hist:[]};
   var CHQ = ['Bal akıyor 🍯', 'İyi oyun', 'Şanslısın', 'Acele et', 'Eline sağlık'];
   var CHE = ['😀', '😂', '😍', '😎', '😮', '😭', '😡', '👍', '👏', '🔥', '🍀', '🤝'];
-  var CHI = '<svg class="egChI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8" cy="11.5" r="1.4" fill="#2563eb"/><circle cx="12" cy="11.5" r="1.4" fill="#2563eb"/><circle cx="16" cy="11.5" r="1.4" fill="#2563eb"/></svg>';
+  var CHI = '<svg class="egChIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8" cy="11.5" r="1.4" fill="#2563eb"/><circle cx="12" cy="11.5" r="1.4" fill="#2563eb"/><circle cx="16" cy="11.5" r="1.4" fill="#2563eb"/></svg>';
   function chBtn(){ if(!G || !G.online) return ''; return '<button type="button" class="egChB" data-a="chat">' + CHI + (CH.un ? '<i>' + Math.min(CH.un, 9) + '</i>' : '') + '</button>'; }
   function chBadge(){ var b = el && el.querySelector('.egChB'); if(b) b.innerHTML = CHI + (CH.un ? '<i>' + Math.min(CH.un, 9) + '</i>' : ''); }
   function chPanel(){ if(!el) return; var o = el.querySelector(':scope > .egCh');
@@ -260,7 +260,7 @@
     o.innerHTML = h; var hs0 = o.querySelector('.hs'); if(hs0) hs0.scrollTop = hs0.scrollHeight; var inp = o.querySelector('.egChI'); if(inp) inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); chTyped(); } }); }
   function chSend(x){ if(!G || !G.online) return; var now = Date.now(); if(now - CH.last < 900){ toast('⏳ Biraz yavaş'); return; } CH.last = now;
     var a = {t:'ch', by:G.me, ts:now}; for(var k in x) a[k] = x[k]; send(a); CH.open = false; chPanel(); }
-  function chTyped(){ var i = el && el.querySelector('.egChI'); if(!i) return; var v = String(i.value || '').replace(/\s+/g, ' ').trim().slice(0, 60); if(!v) return; try{ i.blur(); }catch(e){} chSend({x:v}); }
+  function chTyped(){ var i = el && el.querySelector('input.egChI'); if(!i) return; var v = String(i.value || '').replace(/\s+/g, ' ').trim().slice(0, 60); if(!v) return; try{ i.blur(); }catch(e){} chSend({x:v}); }
   function chRecv(a){ var g = G; if(!g || !el) return; if(a.ts && Date.now() - a.ts > 20000) return; if(a.by !== g.me && muted(a.by, 't')) return;
     var mine = a.by === g.me, nm = seatName(a.by); CH.hist.push({n:nm, x:a.e || a.x || '', me:mine}); if(CH.hist.length > 30) CH.hist.shift(); if(CH.open) chPanel();
     if(seatBub(a.by, a.e, a.x)){ }
@@ -740,7 +740,7 @@
   '#egG .egDz.cn{height:76px;top:46px;gap:1px}#egG .egDz .egDc{font-style:normal;margin-top:2px;padding:2px 8px;border-radius:9px;background:#1b2437;color:#fff;font:900 12px/1.25 Arial;border:2px solid #c9a76a;white-space:nowrap}#egG .egDz .egDc.ok{background:#16a34a;border-color:#86efac}#egG .egDz .egDc small{font-size:9px;opacity:.8;margin-left:2px}',
   '#egG .egNp .egMate{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#34d399,#059669);color:#fff;font:900 9px/1 Arial;padding:3px 7px;border-radius:8px;white-space:nowrap;z-index:4;font-style:normal;box-shadow:0 2px 4px rgba(0,0,0,.4)}#egG .egNp.q-t .egMate{top:50%;bottom:auto;left:auto;right:calc(100% + 6px);transform:translateY(-50%)}#egG .egNp.mate .av img{border-color:#34d399!important}#egG tr.tm td{font-weight:900}#egG tr.tm.biz td{color:#86efac}#egG table.egTmT{margin-top:6px}',
   'html body #mcLobby2.mcEgLb #mcLbSet .t80Mn{margin-left:auto!important;order:99;flex:0 0 auto}',
-  '#egG .egChB{position:relative}#egG .egChB .egChI{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;display:block;margin:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));pointer-events:none}',
+  '#egG .egChB{position:relative}#egG .egChB .egChIc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;display:block;margin:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));pointer-events:none}',
   '#egRj{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-family:Arial}#egRj .bx{width:min(420px,88vw);background:linear-gradient(180deg,#1b2445,#0f1630);border:2px solid #d6aa5c;border-radius:16px;padding:16px 18px;color:#e6ecfa;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.6)}#egRj h3{margin:0 0 8px;color:#ffd36b;font:900 19px Arial}#egRj .tg{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:9px;background:rgba(214,170,92,.18);border:1px solid #d6aa5c;color:#ffd36b;font:900 11px Arial;letter-spacing:.5px}#egRj .rw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 12px}#egRj .rw span{padding:6px 11px;border-radius:10px;background:#0b1226;border:1.5px solid #3b4d80;color:#fff;font:900 14px Arial}#egRj .rw span:first-child{background:linear-gradient(180deg,#f5c451,#c98a16);border-color:#ffe08a;color:#1b1200}#egRj p{margin:0 0 14px;font:600 14px/1.4 Arial;color:#c9d4ee}#egRj .bt{display:flex;gap:10px;justify-content:center}#egRj button{height:40px;border-radius:11px;border:0;padding:0 14px;font:900 14px Arial;color:#fff;cursor:pointer}#egRj .no{background:#334155}#egRj .ok{background:linear-gradient(180deg,#4ade80,#16a34a)}',
   'html body #mcIsoMicB.x .t79S::after,html body #mcIsoLisB.mcSpOff .t79S::after{width:34px!important;height:34px!important}',
   /* lobi */
@@ -1316,12 +1316,16 @@
       if(dst.k === 'tile'){ if(+dst.v !== v) moveSlot(v, RO.sl.indexOf(+dst.v)); ui.sel = null; return true; }
       if(dst.k === 'slot'){ moveSlot(v, +dst.v); ui.sel = null; return true; }
       if(dst.k === 'rack') return null;
-      if(dst.k === 'at'){ if(S.turn !== me || S.phase !== 'discard') return null; if(S.must){ EG.toast('Önce elini açmalısın'); return null; } if(mod.key === 'o101' && !islOk(S, me, ui, v)) return null; return {t:v}; }
-      if(dst.k === 'fin'){ if(S.turn !== me || S.phase !== 'discard') return null; if(mod.key === 'okey'){ if(winWith(S, S.h[me], v)) return {f:v}; } else if(S.op[me] && S.h[me].length === 1) return {t:v}; EG.toast('Elin henüz bitmiyor'); return null; }
+      if(dst.k === 'at'){ if(S.turn !== me || S.phase !== 'discard') return null; if(S.must){ EG.toast('Önce elini açmalısın'); return null; } if(mod.key === 'o101'){ var f2a = fin2(S, me, v); if(f2a) return f2a; if(!islOk(S, me, ui, v)) return null; } return {t:v}; }
+      if(dst.k === 'fin'){ if(S.turn !== me || S.phase !== 'discard') return null; if(mod.key === 'okey'){ if(winWith(S, S.h[me], v)) return {f:v}; } else if(S.op[me] && S.h[me].length === 1) return {t:v}; else if(mod.key === 'o101'){ var f2b = fin2(S, me, v); if(f2b) return f2b; } EG.toast('Elin henüz bitmiyor'); return null; }
       if(dst.k === 'gap'){ ui.sel = v; var f2 = document.createElement('i'); f2.setAttribute('data-x', 'gap'); f2.setAttribute('data-v', dst.v); return mod.click(S, me, f2, ui); }
       if(dst.k === 'g'){ if(mod.key === 'o101' && S.turn === me && S.op[me] && !S.opNow){ var gg = S.tb[+dst.v]; if(gg){ var sd = canAdd(S, gg, v, dst.sd) || canAdd(S, gg, v); if(sd) return {is:v, g:+dst.v, sd:sd}; if(swapIdx(S, gg, v) >= 0) return {sw:v, g:+dst.v}; EG.toast('Bu taş bu pere uymuyor'); return null; } }
         ui.sel = v; var f = document.createElement('i'); f.setAttribute('data-x', 'g'); f.setAttribute('data-v', dst.v); return mod.click(S, me, f, ui); }
       return null; }
+    /* 101: elde 2 taş kaldıysa ve diğeri bir pere işlenebiliyorsa → önce onu işle, sonra seçileni atıp bitir (2 okeyle okeyli bitiş dahil) */
+    function fin2(S, me, v){ var h = S.h[me]; if(!h || h.length !== 2 || !S.op[me] || S.opNow || S.turn !== me || S.phase !== 'discard' || h.indexOf(v) < 0) return null;
+      var o = h[0] === v ? h[1] : h[0];
+      for(var g = 0; g < S.tb.length; g++){ var sd = canAdd(S, S.tb[g], o); if(sd){ EG.send({is:o, g:g, sd:sd}); return {t:v}; } } return null; }
     function islOk(S, me, ui, v){ if(!islek(S, v) || S.h[me].length <= 1) return true; if(ui.islW === v && Date.now() - (ui.islT || 0) < 6000) return true; ui.islW = v; ui.islT = Date.now(); EG.toast('⚠️ İşlek taş! Atarsan 101 ceza — yine de atmak için tekrar at'); return false; }
     /* bitirilen eli gruplara ayırıp göster */
     function finGroups(S, rest, how){ var gs = [], left = rest.slice();
@@ -1543,8 +1547,8 @@
         if(k === 'ia') return {ia:1};
         if(k === 'np'){ var MN2 = manual(S, S.h[me]), na = {np:1}; if(MN2.g.length && canKind(S, me, 's')) na.g = MN2.g.map(function(g){ return g.t; }); if(MN2.p.length && canKind(S, me, 'c')){ var u1 = {}; (na.g || []).forEach(function(ts){ ts.forEach(function(t){ u1[t] = 1; }); }); var pf = MN2.p.filter(function(pp){ return !u1[pp[0]] && !u1[pp[1]]; }); if(pf.length) na.p = pf; } return na; } if(k === 'npL'){ EG.toast(x.getAttribute('data-v') === 'c' ? '🔒 Seri açtın: çift açmak için önce başka birinin çift açması lazım' : '🔒 Çift açtın: seri açmak için önce başka birinin seri açması lazım'); return null; }
         if(k === 'gap'){ var pr = String(x.getAttribute('data-v')).split(':'); if(ui.sel == null){ EG.toast('Önce ıstakadan bir taş seç'); return null; } if(!S.op[me] || S.opNow){ EG.toast(S.opNow ? 'Eli ilk açan, açtığı elde işleme yapamaz' : 'İşlemek için önce elini açmalısın'); return null; } if(!canAdd(S, S.tb[+pr[0]], ui.sel, pr[1])){ EG.toast('Bu taş buraya uymuyor'); return null; } return {is:ui.sel, g:+pr[0], sd:pr[1]}; }
-        if(k === 'fin' && ui.sel != null){ if(S.op[me] && S.h[me].length === 1) return {t:ui.sel}; EG.toast('Elin henüz bitmiyor'); return null; }
-        if(k === 'at' && ui.sel != null) return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel};
+        if(k === 'fin' && ui.sel != null){ if(S.op[me] && S.h[me].length === 1) return {t:ui.sel}; var f2c = fin2(S, me, ui.sel); if(f2c) return f2c; EG.toast('Elin henüz bitmiyor'); return null; }
+        if(k === 'at' && ui.sel != null){ if(this.key === 'o101'){ var f2d = fin2(S, me, ui.sel); if(f2d) return f2d; } return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel}; }
         if(k === 'g'){ if(ui.sel == null){ EG.toast('Önce rafından bir taş seç'); return null; } if(!S.op[me]){ EG.toast('İşlemek için önce elini açmalısın'); return null; } if(S.opNow){ EG.toast('Eli ilk açan, açtığı elde işleme yapamaz'); return null; } if(!canAdd(S, S.tb[v], ui.sel)){ if(swapIdx(S, S.tb[v], ui.sel) >= 0) return {sw:ui.sel, g:v}; EG.toast('Bu taş bu gruba uymuyor'); return null; } return {is:ui.sel, g:v}; }
         if(k === 'at' && ui.sel != null) return (this.key === 'o101' && !islOk(S, me, ui, ui.sel)) ? null : {t:ui.sel};
         return null; }

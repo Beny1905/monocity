@@ -2070,7 +2070,7 @@ body.v24KeyboardOpen{overflow:hidden!important}
 </style>
 
 <script id="mc-pwa">
-window.MONOCITY_VER = '20261211-2245';
+window.MONOCITY_VER = '20261211-2350';
 window.mcEgCup = function(game, win){ try{ if(window.__EG && __EG.cupAdd) return __EG.cupAdd(game, !!win, false); var u = (window.MONOCITY_AUTH && MONOCITY_AUTH.uid) || 'guest', k = 'mc_egcup_v1_' + u, d = null; try{ d = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!d || typeof d !== 'object') d = {t:0, g:{}}; if(!d.g) d.g = {}; var s = d.g[game] || (d.g[game] = {p:0, w:0, d:0}); s.p++; if(win){ s.w++; d.t = (d.t || 0) + 1; } localStorage.setItem(k, JSON.stringify(d)); return d.t; }catch(e){ return 0; } };
 
 (function(){
@@ -18953,6 +18953,7 @@ html body #mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.mkBn>.mkEq{position:abso
 html body #mcLobby2#mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.filled>.av{zoom:.85;margin-top:11.5cqh!important}
 html body #mcLobby2#mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.mkBn.filled>.f12Lg{top:40%!important}
 /* T130: rank kutusu tahta yuvasına değmesin (biraz yukarı) */
+html body #mcLobby2#mcLobby2 #lbSeats .lbSeat.lbSeat>b.f9Pl.p-xm{font-size:.84em!important;--ph:2.1em!important}
 html body #mcLobby2#mcLobby2#mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.filled>.av{margin-top:9cqh!important}
 html body #mcLobby2#mcLobby2#mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.mkBn.filled>.f12Lg{top:38%!important}
 html body #mcLobby2#mcLobby2#mcLobby2.mkLb #lbSeats .lbSeat.mkBn.mkBn.filled>.mkEq{top:46%!important;bottom:14%!important;height:auto!important;width:84%!important;margin:0 auto!important;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)!important}
@@ -19577,13 +19578,14 @@ window.MONOCITY_LM_FIX["Ordu"]={u:window.__I[5071],r:0.6114,m:106,w:96};
   function lst(){ try{ return window.MONOCITY_LOBBY_API ? MONOCITY_LOBBY_API.state() : null; }catch(e){ return null; } }
 
   /* ---------- 1) kendi ses durumu + ping → rooms/<kod>/vs/<uid> ---------- */
-  var VS = {}, vsRef = null, vsCode = null, myPing = null, lastPub = '', pubT = 0;
+  var VS = {}, vsRef = null, vsCode = null, myPing = null, lastPub = '', pubT = 0, PS = [];
+  document.addEventListener('visibilitychange', function(){ PS = []; });
   function myState(){ var v = window.monocityVoice ? monocityVoice.state() : null; return v ? {s:v.sp || 0, m:v.mic ? (v.mc || 1) : 0} : {s:0, m:0}; }
   function watch(code){ if(vsCode === code) return; if(vsRef){ try{ vsRef.off(); }catch(e){} } vsRef = null; vsCode = code; VS = {}; if(!code || !DB()) return;
     vsRef = DB().ref('rooms/'+code+'/vs'); vsRef.on('value', function(s){ VS = (s && s.val()) || {}; paintAll(); }); }
-  function pub(force){ var st = lst(), u = me(), db = DB(); if(!st || !st.code || !u || !db) return; var s = myState(), t0 = Date.now(), key = s.s+'|'+s.m+'|'+myPing;
+  function pub(force){ var st = lst(), u = me(), db = DB(); if(!st || !st.code || !u || !db) return; var s = myState(), t0 = Date.now(), key = s.s+'|'+s.m+'|'+(myPing == null ? -1 : Math.round(myPing / 50));
     if(!force && key === lastPub && t0 - pubT < 15000) return; lastPub = key; pubT = t0;
-    var r = db.ref('rooms/'+st.code+'/vs/'+u); r.set({s:s.s, m:s.m, ms:myPing == null ? -1 : myPing, t:t0}).then(function(){ var p = Date.now() - t0; myPing = myPing == null ? p : Math.round(myPing*0.6 + p*0.4); }).catch(function(){});
+    var r = db.ref('rooms/'+st.code+'/vs/'+u), hid0 = document.hidden; r.set({s:s.s, m:s.m, ms:myPing == null ? -1 : myPing, t:t0}).then(function(){ var p = Date.now() - t0; if(hid0 || document.hidden) return; PS.push(p); if(PS.length > 5) PS.shift(); var q = PS.slice().sort(function(a, b){ return a - b; }); myPing = q[Math.floor(q.length/2)]; }).catch(function(){});
     try{ r.onDisconnect().remove(); }catch(e){} }
   setInterval(function(){ var st = lst(); watch(st && st.code ? st.code : null); pub(false); }, 1500);
   setInterval(function(){ pub(true); }, 6000);
@@ -21433,7 +21435,7 @@ function smartPlan(s, c, dice, deep){ var L = finals(s, c, dice); if(!L.length) 
 })();
 </script>
 
-<script src="oyunlar.js?v=20261210-2130"></script><script src="ogretici.js?v=20261207-1430"></script>
+<script src="oyunlar.js?v=20261211-2350"></script><script src="ogretici.js?v=20261207-1430"></script>
 
 <script id="monocity-nbox-js">
 (function(){
@@ -46060,8 +46062,8 @@ html body .mcCm .mcCmN b.who.f9Pl.p-def{padding:0!important}
     var db = window.MONOCITY_DB, A = window.MONOCITY_AUTH, u = A && A.uid;
     if(!db || !u || PING.busy || document.hidden) { if(!db || !u) PING.ms = null; return; }
     PING.busy = true; var t0 = performance.now(), done = false;
-    var to = setTimeout(function(){ if(done) return; done = true; PING.busy = false; PING.ms = 999; paintPing(); }, 4000);
-    try{ db.ref('users/'+u+'/pg').set(Date.now()).then(function(){ if(done) return; done = true; clearTimeout(to); PING.busy = false; PING.ms = Math.round(performance.now() - t0); paintPing(); })
+    var to = setTimeout(function(){ if(done) return; done = true; PING.busy = false; if(document.hidden) return; PING.L = (PING.L || []).concat(999).slice(-5); var q = PING.L.slice().sort(function(a, b){ return a - b; }); PING.ms = q[Math.floor(q.length/2)]; paintPing(); }, 4000);
+    try{ db.ref('users/'+u+'/pg').set(Date.now()).then(function(){ if(done) return; done = true; clearTimeout(to); PING.busy = false; if(document.hidden) return; var v = Math.round(performance.now() - t0); PING.L = (PING.L || []).concat(v).slice(-5); var q = PING.L.slice().sort(function(a, b){ return a - b; }); PING.ms = q[Math.floor(q.length/2)]; paintPing(); })
       .catch(function(){ if(done) return; done = true; clearTimeout(to); PING.busy = false; PING.ms = null; paintPing(); }); }catch(e){ PING.busy = false; }
   }
   function paintPing(){
